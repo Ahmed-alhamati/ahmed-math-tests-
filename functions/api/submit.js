@@ -17,6 +17,7 @@ export async function onRequestPost({request,env}){
   const score=key.reduce((n,k,i)=>n+(norm(answers[i]??[])===norm(k)?1:0),0);
   const result=await env.DB.prepare("UPDATE attempts SET score=?,status='submitted',submitted_at=datetime('now') WHERE id=? AND status='in_progress' RETURNING id").bind(score,a.id).first();
   if(!result)return Response.json({error:"تم تسليم الاختبار مسبقاً."},{status:409});
+  await env.DB.prepare("UPDATE students SET last_activity_at=CURRENT_TIMESTAMP WHERE id=?").bind(a.student_id).run();
   return Response.json({success:true,studentName:a.student_name,studentNumber:a.student_number,examCode:a.exam_code,score,totalQuestions:key.length,expired,submittedAt:new Date().toISOString()});
  }catch(e){return Response.json({error:"تعذر حفظ النتيجة.",detail:e.message},{status:500});}
 }
