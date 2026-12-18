@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إدارة اختبارات الطلاب</title>
+<style>
+body{font-family:Tahoma,Arial;background:#f3f6fb;color:#172536;margin:0;padding:24px}main{max-width:850px;margin:auto;background:white;padding:24px;border-radius:16px;box-shadow:0 4px 20px #1232}h1{margin-top:0}label{display:block;margin:14px 0 6px;font-weight:bold}input,select,textarea,button{font:inherit;padding:11px;border:1px solid #cbd5e1;border-radius:9px;width:100%;box-sizing:border-box}textarea{min-height:150px;direction:rtl}button{background:#1769aa;color:white;border:0;font-weight:bold;cursor:pointer;margin-top:14px}.hint{color:#64748b;font-size:13px}.result{white-space:pre-wrap;background:#f8fafc;padding:14px;border-radius:9px;margin-top:16px;direction:rtl}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.row{grid-template-columns:1fr}}
+</style>
+<main>
+<h1>لوحة إدارة اختبارات الطلاب</h1>
+<p>أدخل المفتاح السري الذي أنشأته في Cloudflare، ثم أضف بيانات الطلاب. كل طالب يحصل على رمز خاص بالاختبار المختار.</p>
+<label>مفتاح الإدارة السري</label><input id="secret" type="password" autocomplete="off" placeholder="ADMIN_SECRET">
+<div class="row"><div><label>الاختبار</label><select id="exam"><option value="1-1">خصائص الأعداد الحقيقية (1-1)</option><option value="1-2">العلاقات والدوال (1-2)</option></select></div><div><label>المدة</label><input value="20 دقيقة (ثابتة)" disabled></div></div>
+<label>قائمة الطلاب (اسم الطالب ثم فاصلة ثم الرقم الطلابي، طالب في كل سطر)</label>
+<textarea id="students" placeholder="أحمد محمد, 2026001&#10;سارة علي, 2026002"></textarea>
+<p class="hint">لن نخزن المفتاح في المتصفح. انسخ الرموز التي ستظهر بعد الإصدار ووزّع كل رمز على صاحبه فقط.</p>
+<button id="issue">إصدار رموز الدخول</button>
+<div class="result" id="result" hidden></div>
+</main>
+<script>
+document.getElementById('issue').addEventListener('click',async()=>{
+ const secret=document.getElementById('secret').value.trim();
+ const rows=document.getElementById('students').value.split(/\r?\n/).map(line=>{const p=line.split(',');return {name:(p[0]||'').trim(),number:(p.slice(1).join(',')||'').trim()}}).filter(x=>x.name&&x.number);
+ const out=document.getElementById('result');out.hidden=false;out.textContent='جارٍ إصدار الرموز...';
+ if(!secret||!rows.length){out.textContent='أدخل المفتاح السري وقائمة الطلاب بشكل صحيح.';return}
+ try{
+  const res=await fetch('/api/admin/issue',{method:'POST',headers:{'content-type':'application/json','x-admin-key':secret},body:JSON.stringify({exam:document.getElementById('exam').value,students:rows})});
+  const data=await res.json();if(!res.ok)throw new Error(data.error||'تعذر إصدار الرموز');
+  out.textContent=data.issued.map(x=>x.code?x.name+' ('+x.number+') — الرمز: '+x.code:x.name+' ('+x.number+') — '+(x.note||x.status)).join('\n')+'\n\nرابط الاختبار: '+location.origin+'/'+data.exam+'/';
+ }catch(e){out.textContent='حدث خطأ: '+e.message}
+});
+</script></html>
