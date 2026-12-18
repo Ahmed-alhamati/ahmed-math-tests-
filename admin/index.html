@@ -14,6 +14,7 @@ body{font-family:Tahoma,Arial;background:#f3f6fb;color:#172536;margin:0;padding:
 <p class="hint">لن نخزن المفتاح في المتصفح. انسخ الرموز التي ستظهر بعد الإصدار ووزّع كل رمز على صاحبه فقط.</p>
 <button id="issue">إصدار رموز الدخول</button>
 <div class="result" id="result" hidden></div>
+<button id="loadResults" type="button">عرض نتائج الطلاب</button><div class="result" id="results" hidden></div>
 </main>
 <script>
 document.getElementById('issue').addEventListener('click',async()=>{
@@ -25,6 +26,22 @@ document.getElementById('issue').addEventListener('click',async()=>{
   const res=await fetch('/api/admin/issue',{method:'POST',headers:{'content-type':'application/json','x-admin-key':secret},body:JSON.stringify({exam:document.getElementById('exam').value,students:rows})});
   const data=await res.json();if(!res.ok)throw new Error(data.error||'تعذر إصدار الرموز');
   out.textContent=data.issued.map(x=>x.code?x.name+' ('+x.number+') — الرمز: '+x.code:x.name+' ('+x.number+') — '+(x.note||x.status)).join('\n')+'\n\nرابط الاختبار: '+location.origin+'/'+data.exam+'/';
+ }catch(e){out.textContent='حدث خطأ: '+e.message}
+});
+ 
+document.getElementById('loadResults').addEventListener('click',async()=>{
+ const secret=document.getElementById('secret').value.trim(),out=document.getElementById('results');
+ out.hidden=false;out.textContent='جارٍ تحميل النتائج...';
+ if(!secret){out.textContent='أدخل مفتاح الإدارة أولاً.';return}
+ try{
+  const res=await fetch('/api/admin/results',{headers:{'x-admin-key':secret}});
+  const data=await res.json();if(!res.ok)throw new Error(data.error||'تعذر جلب النتائج');
+  if(!data.results.length){out.textContent='لا توجد محاولات مسجلة حتى الآن.';return}
+  const table=document.createElement('table');table.style='width:100%;border-collapse:collapse;background:white';
+  const headers=['الطالب','الرقم','الاختبار','الدرجة','الحالة','وقت التسليم'];
+  const tr=document.createElement('tr');headers.forEach(h=>{const th=document.createElement('th');th.textContent=h;th.style='padding:8px;border-bottom:1px solid #ddd;text-align:right';tr.appendChild(th)});table.appendChild(tr);
+  data.results.forEach(x=>{const row=document.createElement('tr');[x.student_name,x.student_number,x.exam_title,(x.score==null?'—':x.score+' / '+x.total_questions),x.status==='submitted'?'مسلّم':'قيد الاختبار',x.submitted_at||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;td.style='padding:8px;border-bottom:1px solid #eee';row.appendChild(td)});table.appendChild(row)});
+  out.textContent='';out.appendChild(table);
  }catch(e){out.textContent='حدث خطأ: '+e.message}
 });
 </script></html>
