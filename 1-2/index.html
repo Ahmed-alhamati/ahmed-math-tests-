@@ -142,7 +142,7 @@ async function saveExamAnswers(){if(!examSession||examSubmitted)return;const res
 async function submitExamAutomatically(){
  if(examSubmitted||!examSession)return;
  try{
-  await saveExamAnswers();
+  await saveExamAnswers().catch(()=>{});
   examSubmitted=true;clearInterval(examTimer);clearInterval(window.examAutoSave);
   document.querySelectorAll('#quiz input,#finish,#reset').forEach(x=>x.disabled=true);
   const res=await fetch('/api/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({attemptId:examSession.attemptId,sessionToken:examSession.sessionToken})});
