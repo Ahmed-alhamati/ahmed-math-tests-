@@ -95,9 +95,9 @@ function render(){
  questions.forEach((q,i)=>{
   const card=document.createElement('section');card.className='question';card.id='q'+i;
   let opts='';
-  const labels=q.tf?['صحيح','خطأ']:q.a;
+  const labels=typeof q.tf==='boolean'?['صحيح','خطأ']:q.a;
   labels.forEach((label,j)=>{
-   const val=q.tf?String(j===0):String(j);
+   const val=typeof q.tf==='boolean'?String(j===0):String(j);
    const checked=(selected[i]||[]).includes(val);
    opts+=`<label class="option ${checked?'selected':''}"><input type="${q.multi?'checkbox':'radio'}" name="q${i}" value="${val}" ${checked?'checked':''}><span>${label}</span></label>`;
   });
@@ -137,7 +137,7 @@ document.getElementById('reset').addEventListener('click',()=>{Object.keys(selec
 render();
  
 let examSession=null,examDeadline=0,examTimer=null,examSubmitted=false;
-function collectExamAnswers(){return questions.map((q,i)=>{const v=selected[i]||[];return q.tf?(v[0]??null):q.multi?v.map(String):(v[0]??null)});}
+function collectExamAnswers(){return questions.map((q,i)=>{const v=selected[i]||[];return typeof q.tf==='boolean'?(v[0]??null):q.multi?v.map(String):(v[0]??null)});}
 async function saveExamAnswers(){if(!examSession||examSubmitted)return;const res=await fetch('/api/save',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({attemptId:examSession.attemptId,sessionToken:examSession.sessionToken,answers:collectExamAnswers()})});if(!res.ok){const d=await res.json().catch(()=>({}));throw new Error(d.error||'تعذر حفظ الإجابات');}}
 async function submitExamAutomatically(){
  if(examSubmitted||!examSession)return;
