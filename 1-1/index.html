@@ -22,7 +22,8 @@
 @media(max-width:620px){.options{grid-template-columns:1fr}.hero h1{font-size:22px}.question{padding:15px}}
 </style>
 </head>
-<body>\n<div id="examGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:99999;display:grid;place-items:center;padding:18px;font-family:Tahoma,Arial">
+<body>
+<div id="examGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:99999;display:grid;place-items:center;padding:18px;font-family:Tahoma,Arial">
  <div style="background:white;max-width:440px;width:100%;padding:26px;border-radius:16px;box-shadow:0 8px 30px #1233">
  <h2 style="margin-top:0">اختبار خصائص الأعداد الحقيقية</h2><p>أدخل رمز الدخول المخصص لك من المعلم. مدة الاختبار 20 دقيقة ومحاولة واحدة فقط.</p>
  <label for="accessCode">رمز الدخول</label><input id="accessCode" autocomplete="off" style="width:100%;padding:12px;border:1px solid #ccd5df;border-radius:8px;box-sizing:border-box;margin:8px 0">
@@ -114,7 +115,8 @@ document.getElementById('reset').addEventListener('click',()=>{
  answers=Array(questions.length).fill(null);document.getElementById('result').style.display='none';render();window.scrollTo({top:0,behavior:'smooth'});
 });
 render();
-\n
+
+
 let examSession=null, examDeadline=0, examTimer=null, examSubmitted=false;
 const examCode="1-1";
 function collectExamAnswers(){
@@ -157,12 +159,14 @@ document.getElementById('startExam').addEventListener('click',async()=>{
   window.examAutoSave=setInterval(()=>saveExamAnswers().catch(()=>{}),5000);
  }catch(e){msg.textContent=e.message;btn.disabled=false;}
 });
-\n
+
+
 document.getElementById('finish').addEventListener('click',async function(ev){
  if(!examSession||examSubmitted)return;
  ev.preventDefault();ev.stopImmediatePropagation();
  try{await saveExamAnswers();await submitExamAutomatically();}catch(e){document.getElementById('examClock').textContent='تعذر الحفظ: '+e.message;}
 },true);
-\n</script>
+
+</script>
 </body>
 </html>
