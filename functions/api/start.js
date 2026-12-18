@@ -30,6 +30,7 @@ export async function onRequestPost({request,env}) {
   if(!row) return Response.json({error:"تم استخدام هذا الرمز أو بدء محاولة به."},{status:409});
   const upd=await env.DB.prepare("UPDATE access_codes SET status='used' WHERE id=? AND status='unused'").bind(rec.code_id).run();
   if(!upd.meta?.changes) return Response.json({error:"تعذر حجز الرمز؛ حاول التواصل مع المعلم."},{status:409});
+  await env.DB.prepare("UPDATE students SET last_activity_at=CURRENT_TIMESTAMP WHERE id=?").bind(rec.student_id).run();
   const started=new Date(row.started_at.replace(" ","T")+"Z").getTime();
   const deadline=started+duration*60000;
   return Response.json({attemptId:row.id,sessionToken:token,studentName:rec.student_name,examTitle:rec.title,exam,totalQuestions:rec.total_questions,deadline:new Date(deadline).toISOString()});
