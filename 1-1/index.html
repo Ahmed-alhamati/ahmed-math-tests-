@@ -91,53 +91,21 @@ function choose(i,j){
  updateProgress();
 }
 function renderFinalReview(){
- const box=document.getElementById('review');
- box.innerHTML='<h3>تصحيح الإجابات ومراجعتها</h3>';
+ document.getElementById('review').innerHTML='';
  questions.forEach((q,i)=>{
-  const chosen=answers[i],card=document.createElement('div');
-  card.style='padding:12px;margin:10px 0;border:1px solid var(--line);border-radius:10px;background:#fff';
-  const title=document.createElement('div');title.innerHTML='<b>السؤال '+(i+1)+':</b> '+q.q;card.appendChild(title);
-  q.o.forEach((option,j)=>{
-   const line=document.createElement('div');
-   line.style='padding:7px 10px;margin:5px 0;border-radius:7px;background:'+(j===q.a?'#c9f2d8':chosen===j?'#ffd9d6':'#f4f6f9')+';color:'+(j===q.a?'#064b29':chosen===j?'#7f1512':'inherit');
-   line.textContent=option+(j===q.a?' — الإجابة الصحيحة':'')+(chosen===j?' — إجابتك':'');
-   card.appendChild(line);
+  const card=document.getElementById('q'+i),chosen=answers[i];
+  card.querySelectorAll('.opt').forEach((button,j)=>{
+   button.disabled=true;button.classList.remove('selected','correct','wrong');
+   if(j===q.a)button.classList.add('correct');
+   if(chosen===j&&chosen!==q.a)button.classList.add('wrong');
+   button.textContent=['أ','ب','ج','د'][j]+'. '+q.o[j]+(j===q.a?' ✓ الإجابة الصحيحة':chosen===j?' ✗ إجابتك':'');
   });
-  const explanation=document.createElement('p');explanation.textContent=(chosen===q.a?'إجابة صحيحة. ':'إجابة غير صحيحة أو لم تتم الإجابة. ')+q.e;card.appendChild(explanation);box.appendChild(card);
+  const feedback=document.getElementById('f'+i);
+  feedback.className='feedback show '+(chosen===q.a?'good':'bad');
+  feedback.textContent=(chosen===q.a?'إجابة صحيحة. ':'إجابة غير صحيحة أو لم تتم الإجابة. ')+q.e;
  });
 }
-function updateProgress(){
- const done=answers.filter(x=>x!==null).length;
- document.getElementById('progressText').textContent=`تمت الإجابة عن ${done} من ${questions.length}`;
- document.getElementById('fill').style.width=(done/questions.length*100)+'%';
- const score=answers.reduce((s,a,i)=>s+(a===questions[i].a?1:0),0);
- document.getElementById('scoreLive').textContent=done?`الصحيح: ${score}`:'النتيجة: —';
-}
-document.getElementById('finish').addEventListener('click',()=>{
- const unanswered=answers.filter(x=>x===null).length;
- const score=answers.reduce((s,a,i)=>s+(a===questions[i].a?1:0),0);
- const result=document.getElementById('result');result.style.display='block';
- document.getElementById('score').textContent=`${score} / ${questions.length}`;
- document.getElementById('message').textContent=unanswered?`لم تتم الإجابة عن ${unanswered} سؤال/أسئلة. تم احتساب الأسئلة المجابة فقط.`:score>=13?'ممتاز! إتقان رائع لمفاهيم الدرس.':score>=10?'جيد جداً، راجع المفاهيم التي أخطأت فيها.':score>=7?'مستوى جيد، تحتاج إلى مراجعة بعض الخصائص.':'راجع مجموعات الأعداد والخصائص ثم أعد المحاولة.';
- document.getElementById('review').innerHTML='<h3>مراجعة الإجابات</h3>'+questions.map((q,i)=>`<div><b>السؤال ${i+1}:</b> ${answers[i]===q.a?'✓ صحيح':'✗ غير صحيح أو لم تتم الإجابة'} — الإجابة الصحيحة: ${['أ','ب','ج','د'][q.a]}. ${q.o[q.a]}</div>`).join('');
- result.scrollIntoView({behavior:'smooth'});
-});
-document.getElementById('reset').addEventListener('click',()=>{
- answers=Array(questions.length).fill(null);document.getElementById('result').style.display='none';render();window.scrollTo({top:0,behavior:'smooth'});
-});
-render();
 
-
-let examSession=null, examDeadline=0, examTimer=null, examSubmitted=false;
-const examCode="1-1";
-function collectExamAnswers(){
- return answers.map(v=>v===null?null:String(v));
-}
-async function saveExamAnswers(){
- if(!examSession||examSubmitted)return;
- const res=await fetch('/api/save',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({attemptId:examSession.attemptId,sessionToken:examSession.sessionToken,answers:collectExamAnswers()})});
- if(!res.ok){const d=await res.json().catch(()=>({}));throw new Error(d.error||'تعذر حفظ الإجابات');}
-}
 async function submitExamAutomatically(){
  if(examSubmitted||!examSession)return;
  try{
