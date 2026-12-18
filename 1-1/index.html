@@ -83,17 +83,28 @@ function render(){
  updateProgress();
 }
 function choose(i,j){
- if(answers[i]!==null)return;
  answers[i]=j;
- const q=questions[i], card=document.getElementById('q'+i);
+ const card=document.getElementById('q'+i);
  card.querySelectorAll('.opt').forEach((b,k)=>{
-  b.disabled=true;
-  if(k===q.a)b.classList.add('correct');
-  if(k===j && j!==q.a)b.classList.add('wrong');
+  b.classList.toggle('selected',k===j);
  });
- const f=document.getElementById('f'+i);f.className='feedback show '+(j===q.a?'good':'bad');
- f.textContent=(j===q.a?'إجابة صحيحة. ':'إجابة غير صحيحة. ')+q.e;
  updateProgress();
+}
+function renderFinalReview(){
+ const box=document.getElementById('review');
+ box.innerHTML='<h3>تصحيح الإجابات ومراجعتها</h3>';
+ questions.forEach((q,i)=>{
+  const chosen=answers[i],card=document.createElement('div');
+  card.style='padding:12px;margin:10px 0;border:1px solid var(--line);border-radius:10px;background:#fff';
+  const title=document.createElement('div');title.innerHTML='<b>السؤال '+(i+1)+':</b> '+q.q;card.appendChild(title);
+  q.o.forEach((option,j)=>{
+   const line=document.createElement('div');
+   line.style='padding:7px 10px;margin:5px 0;border-radius:7px;background:'+(j===q.a?'#c9f2d8':chosen===j?'#ffd9d6':'#f4f6f9')+';color:'+(j===q.a?'#064b29':chosen===j?'#7f1512':'inherit');
+   line.textContent=option+(j===q.a?' — الإجابة الصحيحة':'')+(chosen===j?' — إجابتك':'');
+   card.appendChild(line);
+  });
+  const explanation=document.createElement('p');explanation.textContent=(chosen===q.a?'إجابة صحيحة. ':'إجابة غير صحيحة أو لم تتم الإجابة. ')+q.e;card.appendChild(explanation);box.appendChild(card);
+ });
 }
 function updateProgress(){
  const done=answers.filter(x=>x!==null).length;
@@ -141,6 +152,7 @@ async function submitExamAutomatically(){
   const message=document.getElementById('message')||document.getElementById('details');
   if(message)message.textContent='تم تسليم الاختبار. الدرجة المحفوظة: '+data.score+' من '+data.totalQuestions;
   const details=document.getElementById('details');if(details)details.textContent='انتهى الوقت أو تم التسليم. لا يمكن إعادة المحاولة.';
+  renderFinalReview();
   result.scrollIntoView({behavior:'smooth'});
  }catch(e){document.getElementById('examClock').textContent='تعذر حفظ النتيجة: '+e.message+' — تواصل مع المعلم.';}
 }
