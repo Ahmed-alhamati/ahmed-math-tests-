@@ -162,7 +162,7 @@ document.getElementById('startExam').addEventListener('click',async()=>{
  const who=document.createElement('p');who.textContent='الطالب: '+data.studentName;document.querySelector('.wrap').prepend(who);
  function tick(){const n=Math.max(0,Math.ceil((examDeadline-Date.now())/1000));document.getElementById('timeLeft').textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');if(n<=0)submitExamAutomatically();}
  tick();examTimer=setInterval(tick,500);window.examAutoSave=setInterval(()=>saveExamAnswers().catch(()=>{}),5000);
- }catch(e){msg.textContent=e.message;btn.disabled=false;}
+ }catch(e){msg.textContent='تعذر بدء الاختبار: '+(e.message||'تحقق من الاتصال وحاول مجدداً');btn.disabled=false;}
 });
 document.getElementById('finish').addEventListener('click',function(ev){if(!examSession||examSubmitted)return;ev.preventDefault();ev.stopImmediatePropagation();submitExamAutomatically();},true);
 
