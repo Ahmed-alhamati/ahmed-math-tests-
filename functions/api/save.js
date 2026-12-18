@@ -1,0 +1,16 @@
+async function digest(value){const b=new TextEncoder().encode(value);const d=await crypto.subtle.digest("SHA-256",b);return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+export async function onRequestPost({request,env}){
+ try{
+  const {attemptId,sessionToken,answers}=await request.json();
+  if(!Number.isInteger(Number(attemptId))||typeof sessionToken!=="string"||!Array.isArray(answers))return Response.json({error:"بيانات غير صحيحة."},{status:400});
+  const a=await env.DB.prepare("SELECT * FROM attempts WHERE id=?").bind(Number(attemptId)).first();
+  if(!a)return Response.json({error:"المحاولة غير موجودة."},{status:404});
+  if(a.status!=="in_progress")return Response.json({error:"المحاولة مغلقة."},{status:409});
+  const saved=JSON.parse(a.answers_json||"{}");
+  if(await digest(sessionToken)!==saved._tokenHash)return Response.json({error:"جلسة غير صالحة."},{status:403});
+  const started=new Date(a.started_at.replace(" ","T")+"Z").getTime();
+  if(Date.now()>started+20*60000)return Response.json({error:"انتهى الوقت."},{status:410});
+  await env.DB.prepare("UPDATE attempts SET answers_json=? WHERE id=? AND status='in_progress'").bind(JSON.stringify({_tokenHash:saved._tokenHash,answers}),a.id).run();
+  return Response.json({success:true,saved:true});
+ }catch(e){return Response.json({error:"تعذر حفظ الإجابات."},{status:500});}
+}
