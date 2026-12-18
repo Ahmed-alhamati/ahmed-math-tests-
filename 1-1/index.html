@@ -127,10 +127,10 @@ async function saveExamAnswers(){
 }
 async function submitExamAutomatically(){
  if(examSubmitted||!examSession)return;
- examSubmitted=true;clearInterval(examTimer);
- document.querySelectorAll('#quiz button,#quiz input,#finish,#reset').forEach(x=>x.disabled=true);
  try{
-  await saveExamAnswers().catch(()=>{});
+  await saveExamAnswers();
+  examSubmitted=true;clearInterval(examTimer);clearInterval(window.examAutoSave);
+  document.querySelectorAll('#quiz button,#quiz input,#finish,#reset').forEach(x=>x.disabled=true);
   const res=await fetch('/api/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({attemptId:examSession.attemptId,sessionToken:examSession.sessionToken})});
   const data=await res.json();if(!res.ok)throw new Error(data.error||'تعذر تسليم الاختبار');
   document.getElementById('examClock').innerHTML='تم إنهاء الاختبار وحفظ النتيجة';
