@@ -3,23 +3,132 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>اختبارات الرياضيات – الفصل الأول</title>
+<title>اختبار العلاقات والدوال 1-2</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172033;font-family:Tahoma,Arial,sans-serif;line-height:1.8}
-main{max-width:760px;margin:35px auto;padding:0 16px}
-header{background:linear-gradient(135deg,#1f4e91,#3977c8);color:#fff;padding:26px;border-radius:18px;margin-bottom:20px}
-h1{font-size:25px;margin:0 0 5px}header p{margin:0;opacity:.92}
-.card{display:block;background:#fff;border:1px solid #dce3ee;border-radius:15px;padding:18px 20px;margin:14px 0;text-decoration:none;color:inherit;box-shadow:0 4px 14px #1c355008}
-.card:hover{border-color:#8eaddd;background:#fbfdff}
-.row{display:flex;align-items:center;gap:14px}.icon{font-size:28px;background:#eaf1ff;padding:8px 12px;border-radius:12px}
-h2{font-size:18px;margin:0}.desc{color:#64748b;font-size:14px;margin:3px 0 0}
-.go{margin-right:auto;color:#2457a7;font-weight:bold;white-space:nowrap}
-footer{text-align:center;color:#64748b;font-size:13px;margin-top:25px}
+:root{--blue:#2457a7;--blue2:#eaf1ff;--green:#16834b;--red:#c43d3d;--ink:#172033;--muted:#64748b;--line:#dce3ee;--bg:#f4f7fb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink);line-height:1.8}
+.wrap{max-width:850px;margin:24px auto;padding:0 14px}
+header{background:linear-gradient(135deg,#1f4e91,#3977c8);color:white;border-radius:18px;padding:25px 22px;margin-bottom:18px;box-shadow:0 8px 24px #1f4e9122}
+header h1{font-size:25px;margin:0 0 5px}
+header p{margin:0;opacity:.92}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.pill{background:#ffffff20;border:1px solid #ffffff44;border-radius:30px;padding:3px 12px;font-size:13px}
+.progressbox,.question,.result{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #15294b08}
+.progressrow{display:flex;justify-content:space-between;color:var(--muted);font-size:14px}
+.track{height:8px;background:#e8edf5;border-radius:10px;overflow:hidden;margin-top:8px}
+.fill{height:100%;background:var(--blue);width:0%;transition:width .2s}
+.qhead{display:flex;gap:10px;align-items:flex-start}
+.num{flex:none;background:var(--blue2);color:var(--blue);font-weight:bold;border-radius:10px;padding:2px 10px}
+.qtext{font-weight:bold;font-size:17px;margin:0 0 14px}
+.options{display:grid;gap:9px}
+.option{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;cursor:pointer;transition:.15s;background:#fff}
+.option:hover{border-color:#8eaddd;background:#f8faff}
+.option.selected{border-color:var(--blue);background:var(--blue2)}
+.option input{accent-color:var(--blue);width:18px;height:18px;flex:none}
+.option span{flex:1}
+.hintbtn{margin-top:12px;border:0;background:#f1f5f9;color:#42536c;border-radius:8px;padding:6px 11px;cursor:pointer}
+.hint{display:none;background:#fff8e7;border-right:3px solid #e4a72c;padding:8px 12px;margin-top:8px;border-radius:7px;color:#6b531d;font-size:14px}
+.feedback{display:none;margin-top:10px;padding:10px 12px;border-radius:9px;font-size:14px}
+.feedback.good{display:block;background:#eaf7ef;color:#17633b}
+.feedback.bad{display:block;background:#fff0f0;color:#9c2929}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:22px 0}
+button.primary,button.secondary{border:0;border-radius:10px;padding:11px 22px;font-size:16px;font-weight:bold;cursor:pointer}
+.primary{background:var(--blue);color:white}
+.secondary{background:#e5eaf2;color:#34445e}
+button:disabled{opacity:.5;cursor:not-allowed}
+.result{text-align:center;padding:25px;display:none}
+.score{font-size:42px;font-weight:bold;color:var(--blue);margin:4px}
+.result h2{margin:0}
+.small{color:var(--muted);font-size:14px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:12px}
+@media(max-width:600px){header h1{font-size:21px}.question{padding:14px}.qtext{font-size:16px}}
 </style>
 </head>
-<body><main>
-<header><h1>📚 اختبارات الرياضيات – الفصل الأول</h1><p>الصف الثاني الثانوي | اختر الاختبار الذي تريد أداءه</p></header>
-<a class="card" href="./1-1/"><div class="row"><span class="icon">🔢</span><div><h2>1-1 خصائص الأعداد الحقيقية</h2><p class="desc">اختبار تفاعلي – 15 سؤالاً</p></div><span class="go">ابدأ ←</span></div></a>
-<a class="card" href="./1-2/"><div class="row"><span class="icon">📈</span><div><h2>1-2 العلاقات والدوال</h2><p class="desc">اختبار تفاعلي – 10 أسئلة</p></div><span class="go">ابدأ ←</span></div></a>
+<body>
+<div class="wrap">
+<header>
+<h1>📚 اختبار الرياضيات – العلاقات والدوال (1-2)</h1>
+<p>الصف الثاني الثانوي | الفصل الأول</p>
+<div class="meta"><span class="pill">10 أسئلة</span><span class="pill">اختيار من متعدد</span><span class="pill">تصحيح فوري</span></div>
+</header>
+<div class="progressbox">
+<div class="progressrow"><span>تقدمك في الاختبار</span><span id="count">0 من 10</span></div>
+<div class="track"><div class="fill" id="fill"></div></div>
+</div>
+<div id="quiz"></div>
+<div class="actions">
+<button class="primary" id="finish">إنهاء الاختبار وعرض النتيجة</button>
+<button class="secondary" id="reset">إعادة المحاولة</button>
+</div>
+<section class="result" id="result">
+<h2>نتيجتك النهائية</h2>
+<div class="score" id="score"></div>
+<p id="message"></p>
+<p class="small" id="details"></p>
+</section>
 <footer>بالتوفيق والنجاح 🌹</footer>
-</main></body></html>
+</div>
+<script>
+const questions = [
+{q:"إذا كانت العلاقة {(1, 3)، (2, 5)، (3, 7)} فما المجال؟",a:["{1، 2، 3}","{3، 5، 7}","{1، 3، 5}","{2، 5، 7}"],c:[0],h:"ابحث عن العدد الأول في كل زوج مرتب.",f:["المجال هو مجموعة الإحداثيات الأولى في الأزواج المرتبة.","هذه القيم تمثل المدى، أي الإحداثيات الثانية.","هذه المجموعة تضم قيماً من الإحداثيين الأول والثاني وليست المجال.","هذه ليست مجموعة الإحداثيات الأولى للأزواج."]},
+{q:"إذا كانت العلاقة {(3, 5)، (0, 3)، (0, −1)، (−4, 3)}، فما المدى؟",a:["{−4، 0، 3}","{−1، 3، 5}","{0، 3، 5}","{−4، −1، 3، 5}"],c:[1],h:"المدى يتكون من الإحداثيات الثانية فقط، دون تكرار.",f:["هذه هي قيم المجال وليست المدى.","هذه هي جميع القيم الثانية المختلفة في الأزواج المرتبة.","أُهملت القيمة −1 الموجودة في الإحداثي الثاني.","العدد −4 إحداثي أول وليس قيمة في المدى."]},
+{q:"أي العلاقات الآتية تمثل دالة؟",a:["{(1, 2)، (1, 4)، (2, 5)}","{(1, 3)، (2, 3)، (3, 5)}","{(2, 1)، (2, 3)، (4, 5)}","{(0, 1)، (0, 2)، (0, 3)}"],c:[1],h:"افحص الإحداثي الأول في كل زوج، وهل يتكرر مع نواتج مختلفة.",f:["القيمة 1 ارتبطت بناتجين مختلفين، لذلك ليست دالة.","كل قيمة أولى لها ناتج واحد فقط، وتكرار الناتج 3 مسموح.","القيمة 2 ارتبطت بناتجين مختلفين، لذلك ليست دالة.","القيمة 0 ارتبطت بثلاثة نواتج مختلفة."]},
+{q:"العلاقة {(1, 4)، (2, 5)، (3, 6)} تمثل:",a:["دالة متباينة","دالة غير متباينة","ليست دالة","علاقة متصلة فقط"],c:[0],h:"تحقق من شرط الدالة أولاً، ثم افحص تكرار قيم المدى.",f:["كل مدخل له مخرج واحد، وكل مخرج يرتبط بمدخل واحد.","لا يوجد مخرج مشترك بين مدخلين مختلفين في هذه العلاقة.","كل قيمة أولى ترتبط بقيمة ثانية واحدة فقط.","الأزواج المرتبة وحدها لا تجعل العلاقة متصلة."]},
+{q:"إذا كانت f(x) = 2x² − 8، فما قيمة f(6)؟",a:["56","64","28","72"],c:[1],h:"عوّض عن x بالعدد 6، وانتبه إلى أولوية الأس.",f:["هذا الناتج لا يساوي 2 × 6² − 8.","بالتعويض: 2 × 36 − 8 = 72 − 8 = 64.","هذا لا ينتج عن تربيع 6 ثم ضربه في 2 وطرح 8.","72 ناتج الضرب قبل طرح 8، لذا لم يكتمل التبسيط."]},
+{q:"إذا كانت f(x) = 16x²، فما قيمة f(2.5)؟",a:["40","80","100","160"],c:[2],h:"احسب مربع العدد العشري أولاً.",f:["هذا يساوي 16 × 2.5 وليس 16 × (2.5)².","هذا لا يساوي حاصل ضرب 16 في مربع 2.5.","(2.5)² = 6.25، ثم 16 × 6.25 = 100.","هذا أكبر من الناتج الصحيح؛ لأن مربع 2.5 يساوي 6.25."]},
+{q:"أي العبارات الآتية صحيحة عن الدالة؟ اختر جميع الإجابات الصحيحة.",a:["كل عنصر من المجال يرتبط بناتج واحد فقط.","يمكن لعنصرين مختلفين من المجال أن يرتبطا بالناتج نفسه.","يمكن للعنصر الواحد من المجال أن يرتبط بناتجين مختلفين.","كل دالة يجب أن تكون متباينة."],c:[0,1],multi:true,h:"ميّز بين شرط الدالة وشرط الدالة المتباينة.",f:["هذا هو الشرط الأساسي لتعريف الدالة.","هذا ممكن في الدالة، لكنه يعني أنها ليست متباينة إذا تكرر الناتج.","هذا يخالف تعريف الدالة.","ليست كل الدوال متباينة؛ فقد يشترك مدخلان في الناتج نفسه."]},
+{q:"إذا قطع أي خط رأسي التمثيل البياني في أكثر من نقطة، فإن العلاقة لا تمثل دالة.",tf:true,h:"تذكر عدد قيم y المسموح بها لكل قيمة x.",f:["وجود أكثر من نقطة على الخط الرأسي نفسه يعني أن قيمة x واحدة تقابل أكثر من قيمة y.","هذا يخالف اختبار الخط الرأسي؛ فتجاوز نقطة واحدة يعني أن العلاقة ليست دالة."]},
+{q:"عدد الوفيات المسجل في كل سنة من عدة سنوات متتالية يمثل علاقة متصلة بالضرورة.",tf:false,h:"فكر في طبيعة البيانات التي تسجل مرة لكل سنة.",f:["البيانات السنوية نقاط منفصلة، وليست قيماً متصلة لكل لحظة زمنية.","البيانات السنوية تمثل نقاطاً منفصلة؛ لأن التسجيل يكون لكل سنة محددة."]},
+{q:"أي المواقف الآتية يمثّل علاقة منفصلة؟",a:["المسافة التي تقطعها سيارة مع الزمن.","درجة الحرارة خلال ساعات اليوم.","عدد العاملين في مؤسسة خلال سنوات محددة.","ارتفاع مستوى الماء مع مرور الزمن."],c:[2],h:"ابحث عن موقف تكون قيمه معدودة عند نقاط محددة، لا قيماً بينية مستمرة.",f:["المسافة تتغير باستمرار مع الزمن، ويمكن تمثيلها بعلاقة متصلة.","يمكن قياس درجة الحرارة عند أزمنة متعددة بصورة متصلة.","عدد العاملين يُحصى كأعداد صحيحة عند سنوات محددة، لذا العلاقة منفصلة.","يمكن أن يتغير الارتفاع بصورة مستمرة، لذا يناسبه التمثيل المتصل."]}
+];
+const quiz=document.getElementById('quiz');
+const selected={};
+function render(){
+ quiz.innerHTML='';
+ questions.forEach((q,i)=>{
+  const card=document.createElement('section');card.className='question';card.id='q'+i;
+  let opts='';
+  const labels=q.tf?['صحيح','خطأ']:q.a;
+  labels.forEach((label,j)=>{
+   const val=q.tf?String(j===0):String(j);
+   const checked=(selected[i]||[]).includes(val);
+   opts+=`<label class="option ${checked?'selected':''}"><input type="${q.multi?'checkbox':'radio'}" name="q${i}" value="${val}" ${checked?'checked':''}><span>${label}</span></label>`;
+  });
+  card.innerHTML=`<div class="qhead"><span class="num">السؤال ${i+1}</span><div style="flex:1"><p class="qtext">${q.q}</p><div class="options">${opts}</div><button class="hintbtn" type="button">💡 تلميح</button><div class="hint">${q.h}</div><div class="feedback" id="fb${i}"></div></div></div>`;
+  card.querySelectorAll('input').forEach(inp=>inp.addEventListener('change',()=>{
+   if(q.multi){selected[i]=[...card.querySelectorAll('input:checked')].map(x=>x.value)}
+   else selected[i]=[inp.value];
+   updateProgress();card.querySelectorAll('.option').forEach(o=>o.classList.toggle('selected',o.querySelector('input').checked));
+  }));
+  card.querySelector('.hintbtn').addEventListener('click',()=>{const h=card.querySelector('.hint');h.style.display=h.style.display==='block'?'none':'block'});
+  quiz.appendChild(card);
+ });
+ updateProgress();
+}
+function updateProgress(){let n=Object.keys(selected).filter(k=>selected[k]?.length).length;document.getElementById('count').textContent=`${n} من ${questions.length}`;document.getElementById('fill').style.width=(n/questions.length*100)+'%'}
+document.getElementById('finish').addEventListener('click',()=>{
+ let score=0,answered=0;
+ questions.forEach((q,i)=>{
+  const chosen=selected[i]||[];if(chosen.length)answered++;
+  let correct;
+  if(q.tf)correct=chosen.length===1 && chosen[0]===String(q.tf);
+  else {const expected=q.c.map(String).sort();correct=chosen.slice().sort().join(',')===expected.join(',')}
+  if(correct)score++;
+  const fb=document.getElementById('fb'+i);fb.className='feedback '+(correct?'good':'bad');fb.style.display='block';
+  if(q.tf){const idx=chosen[0]==='true'?0:1;fb.textContent=chosen.length?(q.f[idx]):'لم تتم الإجابة. '+(q.tf?q.f[0]:q.f[1]);}
+  else if(q.multi){fb.textContent=q.f.map((t,j)=>`${String.fromCharCode(65+j)}: ${t}`).join(' ')+(chosen.length?'':' لم تتم الإجابة.');}
+  else {const idx=chosen.length?Number(chosen[0]):-1;fb.textContent=idx>=0?q.f[idx]:'لم تتم الإجابة. '+q.f[q.c[0]];}
+ });
+ const result=document.getElementById('result');result.style.display='block';
+ document.getElementById('score').textContent=`${score} / ${questions.length}`;
+ document.getElementById('message').textContent=score>=9?'ممتاز! أداء رائع 🌟':score>=7?'أحسنت، واصل المراجعة 👏':score>=5?'نتيجة جيدة، راجع الأسئلة التي أخطأت فيها.':'لا بأس، راجع الدرس وحاول مرة أخرى.';
+ document.getElementById('details').textContent=`أجبت عن ${answered} من ${questions.length} أسئلة.`;
+ result.scrollIntoView({behavior:'smooth'});
+ document.getElementById('finish').disabled=true;
+});
+document.getElementById('reset').addEventListener('click',()=>{Object.keys(selected).forEach(k=>delete selected[k]);document.getElementById('result').style.display='none';document.getElementById('finish').disabled=false;render();window.scrollTo({top:0,behavior:'smooth'})});
+render();
+</script>
+</body>
+</html>
