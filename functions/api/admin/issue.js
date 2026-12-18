@@ -32,7 +32,7 @@ export async function onRequestPost({ request, env }) {
       const number = String(student.number || "").trim();
       if (!name || !number) continue;
       await env.DB.prepare(
-        "INSERT INTO students (student_name,student_number) VALUES (?,?) ON CONFLICT(student_number) DO UPDATE SET student_name=excluded.student_name"
+        "INSERT INTO students (student_name,student_number,last_activity_at) VALUES (?,?,CURRENT_TIMESTAMP) ON CONFLICT(student_number) DO UPDATE SET student_name=excluded.student_name,last_activity_at=CURRENT_TIMESTAMP"
       ).bind(name, number).run();
       const studentRow = await env.DB.prepare("SELECT id FROM students WHERE student_number=?").bind(number).first();
       const existing = await env.DB.prepare(
