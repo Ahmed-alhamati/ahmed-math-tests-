@@ -90,6 +90,12 @@ function choose(i,j){
  });
  updateProgress();
 }
+function updateProgress(){
+ const done=answers.filter(x=>x!==null).length;
+ document.getElementById('progressText').textContent='تمت الإجابة عن '+done+' من '+questions.length;
+ document.getElementById('fill').style.width=(done/questions.length*100)+'%';
+ document.getElementById('scoreLive').textContent='النتيجة: —';
+}
 function renderFinalReview(){
  document.getElementById('review').innerHTML='';
  questions.forEach((q,i)=>{
@@ -148,6 +154,20 @@ document.getElementById('startExam').addEventListener('click',async()=>{
  }catch(e){msg.textContent=e.message;btn.disabled=false;}
 });
 
+
+document.getElementById('finish').addEventListener('click',()=>{
+ if(!examSession||examSubmitted)return;
+ const unanswered=answers.filter(x=>x===null).length;
+ if(unanswered&&!confirm('لم تجب عن '+unanswered+' سؤال. هل تريد تسليم الاختبار؟'))return;
+ submitExamAutomatically();
+});
+document.getElementById('reset').addEventListener('click',()=>{
+ if(examSession||examSubmitted)return;
+ answers=Array(questions.length).fill(null);
+ document.getElementById('result').style.display='none';
+ render();window.scrollTo({top:0,behavior:'smooth'});
+});
+render();
 
 document.getElementById('finish').addEventListener('click',async function(ev){
  if(!examSession||examSubmitted)return;
