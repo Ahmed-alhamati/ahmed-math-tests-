@@ -44,6 +44,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:12px}
 @media(max-width:600px){header h1{font-size:21px}.question{padding:14px}.qtext{font-size:16px}}
 .review-list{margin:20px 0;text-align:right}.review-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px;margin:12px 0}.review-option{padding:8px 10px;border-radius:8px;margin:6px 0;background:#f4f6f9}.review-option.correct{background:#e7f6ec;border:1px solid #16834b;color:#145c36}.review-option.wrong{background:#fff0f0;border:1px solid #c43d3d;color:#922b2b}.review-note{font-size:14px;color:var(--muted);margin-top:8px}
+.review-correct{background:#e7f6ec!important;border:1px solid #16834b!important;color:#145c36!important}.review-wrong{background:#fff0f0!important;border:1px solid #c43d3d!important;color:#922b2b!important}
 </style>
 </head>
 <body>
@@ -141,28 +142,28 @@ let examSession=null,examDeadline=0,examTimer=null,examSubmitted=false;
 function collectExamAnswers(){return questions.map((q,i)=>{const v=selected[i]||[];return typeof q.tf==='boolean'?(v[0]??null):q.multi?v.map(String):(v[0]??null)});}
 async function saveExamAnswers(){if(!examSession||examSubmitted)return;const res=await fetch('/api/save',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({attemptId:examSession.attemptId,sessionToken:examSession.sessionToken,answers:collectExamAnswers()})});if(!res.ok){const d=await res.json().catch(()=>({}));throw new Error(d.error||'تعذر حفظ الإجابات');}}
 function renderFinalReview(){
- let box=document.getElementById('finalReview');
- if(!box){box=document.createElement('section');box.id='finalReview';box.className='review-list';document.getElementById('result').after(box);}
- box.innerHTML='<h2>تصحيح الإجابات ومراجعتها</h2>';
  questions.forEach((q,i)=>{
-  const chosen=selected[i]||[];
+  const card=document.getElementById('q'+i),chosen=selected[i]||[];
   const expected=typeof q.tf==='boolean'?[String(q.tf)]:q.c.map(String);
   const correct=chosen.length===expected.length&&chosen.slice().sort().join(',')===expected.slice().sort().join(',');
-  const labels=Array.isArray(q.a)?q.a:['صحيح','خطأ'];
-  const card=document.createElement('div');card.className='review-card';
-  const title=document.createElement('div');title.innerHTML='<strong>السؤال '+(i+1)+'</strong> — '+q.q;card.appendChild(title);
-  labels.forEach((label,j)=>{
-   const value=typeof q.tf==='boolean'?String(j===0):String(j);
-   const isCorrect=expected.includes(value),isChosen=chosen.includes(value);
-   const line=document.createElement('div');line.className='review-option'+(isCorrect?' correct':'')+(isChosen&&!isCorrect?' wrong':'');
-   line.textContent=label+(isCorrect?' — الإجابة الصحيحة':'')+(isChosen?' — إجابتك':'');
-   card.appendChild(line);
+  card.querySelectorAll('input').forEach(input=>{
+   const value=input.value,isCorrect=expected.includes(value),isChosen=chosen.includes(value);
+   input.disabled=true;
+   const option=input.closest('.option');
+   option.classList.remove('selected');
+   if(isCorrect)option.classList.add('review-correct');
+   if(isChosen&&!isCorrect)option.classList.add('review-wrong');
+   const span=option.querySelector('span');
+   if(isCorrect)span.textContent+=' ✓ الإجابة الصحيحة';
+   if(isChosen&&!isCorrect)span.textContent+=' ✗ إجابتك';
   });
-  const note=document.createElement('div');note.className='review-note';
-  note.textContent=(correct?'إجابتك صحيحة. ':'إجابتك غير صحيحة. ')+(q.h?'التلميح: '+q.h+' ':'')+(q.f?(q.multi?q.f.join(' '):q.tf?q.f[expected[0]==='true'?0:1]:q.f[Number(expected[0])]||''):'');
-  card.appendChild(note);box.appendChild(card);
+  const fb=document.getElementById('fb'+i);
+  fb.className='feedback '+(correct?'good':'bad');fb.style.display='block';
+  const explanation=q.tf?(q.f[expected[0]==='true'?0:1]):q.multi?q.f.join(' '):q.f[Number(expected[0])]||'';
+  fb.textContent=(correct?'إجابة صحيحة. ':'إجابة غير صحيحة أو لم تتم الإجابة. ')+explanation;
  });
 }
+
 async function submitExamAutomatically(){
  if(examSubmitted||!examSession)return;
  try{
