@@ -46,6 +46,12 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:12px}
 </style>
 </head>
 <body>
+<div id="examGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:99999;display:grid;place-items:center;padding:18px;font-family:Tahoma,Arial">
+<div style="background:white;max-width:440px;width:100%;padding:26px;border-radius:16px;box-shadow:0 8px 30px #1233">
+<h2>اختبار العلاقات والدوال 1-2</h2><p>أدخل رمز الدخول المخصص لك من المعلم. مدة الاختبار 20 دقيقة ومحاولة واحدة فقط.</p>
+<label for="accessCode">رمز الدخول</label><input id="accessCode" autocomplete="off" style="width:100%;padding:12px;border:1px solid #ccd5df;border-radius:8px;box-sizing:border-box;margin:8px 0">
+<button id="startExam" style="width:100%;padding:12px;background:#1769aa;color:white;border:0;border-radius:8px;font-weight:bold">بدء الاختبار</button><p id="gateMessage" style="color:#b42318"></p></div></div>
+<div id="examClock" style="position:sticky;top:0;z-index:1000;background:#fff3cd;color:#7a4b00;padding:10px;text-align:center;font-weight:bold;display:none">الوقت المتبقي: <span id="timeLeft">20:00</span></div>
 <div class="wrap">
 <header>
 <h1>📚 اختبار الرياضيات – العلاقات والدوال (1-2)</h1>
@@ -129,6 +135,37 @@ document.getElementById('finish').addEventListener('click',()=>{
 });
 document.getElementById('reset').addEventListener('click',()=>{Object.keys(selected).forEach(k=>delete selected[k]);document.getElementById('result').style.display='none';document.getElementById('finish').disabled=false;render();window.scrollTo({top:0,behavior:'smooth'})});
 render();
+ 
+let examSession=null,examDeadline=0,examTimer=null,examSubmitted=false;
+function collectExamAnswers(){return questions.map((q,i)=>{const v=selected[i]||[];return q.tf?(v[0]??null):q.multi?v.map(String):(v[0]??null)});}
+async function saveExamAnswers(){if(!examSession||examSubmitted)return;const res=await fetch('/api/save',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({attemptId:examSession.attemptId,sessionToken:examSession.sessionToken,answers:collectExamAnswers()})});if(!res.ok){const d=await res.json().catch(()=>({}));throw new Error(d.error||'تعذر حفظ الإجابات');}}
+async function submitExamAutomatically(){
+ if(examSubmitted||!examSession)return;
+ try{
+  await saveExamAnswers();
+  examSubmitted=true;clearInterval(examTimer);clearInterval(window.examAutoSave);
+  document.querySelectorAll('#quiz input,#finish,#reset').forEach(x=>x.disabled=true);
+  const res=await fetch('/api/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({attemptId:examSession.attemptId,sessionToken:examSession.sessionToken})});
+  const data=await res.json();if(!res.ok)throw new Error(data.error||'تعذر تسليم الاختبار');
+  document.getElementById('examClock').textContent='تم إنهاء الاختبار وحفظ النتيجة';
+  document.getElementById('result').style.display='block';document.getElementById('score').textContent=data.score+' / '+data.totalQuestions;
+  document.getElementById('message').textContent='تم تسليم الاختبار وحفظ نتيجته. لا يمكن إعادة المحاولة.';
+  document.getElementById('details').textContent='الطالب: '+data.studentName+' — الدرجة المحفوظة: '+data.score+' من '+data.totalQuestions;
+  document.getElementById('result').scrollIntoView({behavior:'smooth'});
+ }catch(e){document.getElementById('examClock').textContent='تعذر حفظ النتيجة: '+e.message+' — لا تغلق الصفحة وتواصل مع المعلم.';}
+}
+document.getElementById('startExam').addEventListener('click',async()=>{
+ const code=document.getElementById('accessCode').value.trim(),msg=document.getElementById('gateMessage'),btn=document.getElementById('startExam');
+ if(!code){msg.textContent='أدخل رمز الدخول.';return}btn.disabled=true;msg.textContent='جارٍ التحقق من الرمز...';
+ try{const res=await fetch('/api/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({exam:'1-2',code})});const data=await res.json();if(!res.ok)throw new Error(data.error||'تعذر بدء الاختبار');
+ examSession=data;examDeadline=new Date(data.deadline).getTime();document.getElementById('examGate').remove();document.getElementById('examClock').style.display='block';
+ const who=document.createElement('p');who.textContent='الطالب: '+data.studentName;document.querySelector('.wrap').prepend(who);
+ function tick(){const n=Math.max(0,Math.ceil((examDeadline-Date.now())/1000));document.getElementById('timeLeft').textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');if(n<=0)submitExamAutomatically();}
+ tick();examTimer=setInterval(tick,500);window.examAutoSave=setInterval(()=>saveExamAnswers().catch(()=>{}),5000);
+ }catch(e){msg.textContent=e.message;btn.disabled=false;}
+});
+document.getElementById('finish').addEventListener('click',function(ev){if(!examSession||examSubmitted)return;ev.preventDefault();ev.stopImmediatePropagation();submitExamAutomatically();},true);
+
 </script>
 </body>
 </html>
