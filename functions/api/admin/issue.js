@@ -17,7 +17,7 @@ export async function onRequestPost({ request, env }) {
     if (!env.ADMIN_SECRET || secret !== env.ADMIN_SECRET) {
       return Response.json({ error: "غير مصرح." }, { status: 401 });
     }
-    const { exam, students } = await request.json();
+    const { exam, students, reissueUsed = false } = await request.json();
     if (!EXAMS[exam] || !Array.isArray(students) || !students.length || students.length > 100) {
       return Response.json({ error: "حدد اختباراً وقائمة طلاب صحيحة (حتى 100 طالب)." }, { status: 400 });
     }
@@ -36,10 +36,10 @@ export async function onRequestPost({ request, env }) {
       ).bind(name, number).run();
       const studentRow = await env.DB.prepare("SELECT id FROM students WHERE student_number=?").bind(number).first();
       const existing = await env.DB.prepare(
-        "SELECT id,status FROM access_codes WHERE exam_id=? AND student_id=?"
+        "SELECT id,status FROM access_codes WHERE exam_id=? AND student_id=? ORDER BY id DESC LIMIT 1"
       ).bind(examRow.id, studentRow.id).first();
-      if (existing) {
-        issued.push({ name, number, status: existing.status, code: null, note: "يوجد رمز سابق لهذا الطالب والاختبار؛ لم يُنشأ رمز بديل." });
+      if (existing && (existing.status === "unused" || !reissueUsed)) {
+        issued.push({ name, number, status: existing.status, code: null, note: existing.status === "unused" ? "يوجد رمز غير مستخدم لهذا الطالب؛ لم يُنشأ رمز مكرر." : "يوجد رمز سابق مستخدم؛ فعّل خيار إعادة إصدار الرمز لإنشاء بديل." });
         continue;
       }
       const code = makeCode();
