@@ -12,6 +12,8 @@ body{font-family:Tahoma,Arial;background:#f3f6fb;color:#172536;margin:0;padding:
 <label>قائمة الطلاب (اسم الطالب ثم فاصلة ثم الرقم الطلابي، طالب في كل سطر)</label>
 <textarea id="students" placeholder="أحمد محمد, 2026001&#10;سارة علي, 2026002"></textarea>
 <p class="hint">لن نخزن المفتاح في المتصفح. انسخ الرموز التي ستظهر بعد الإصدار ووزّع كل رمز على صاحبه فقط.</p>
+<label style="display:flex;align-items:center;gap:8px;font-weight:normal"><input id="reissueUsed" type="checkbox" style="width:auto"> إعادة إصدار رمز بديل إذا كان الرمز السابق مستخدماً (مع الاحتفاظ بالمحاولة السابقة)</label>
+<p class="hint">استخدم هذا الخيار فقط عند الحاجة إلى محاولة اختبار جديدة للطالب. لن تُحذف النتائج أو المحاولات السابقة.</p>
 <button id="issue">إصدار رموز الدخول</button>
 <div class="result" id="result" hidden></div>
 <button id="loadResults" type="button">عرض نتائج الطلاب</button><div class="result" id="results" hidden></div>
@@ -23,7 +25,7 @@ document.getElementById('issue').addEventListener('click',async()=>{
  const out=document.getElementById('result');out.hidden=false;out.textContent='جارٍ إصدار الرموز...';
  if(!secret||!rows.length){out.textContent='أدخل المفتاح السري وقائمة الطلاب بشكل صحيح.';return}
  try{
-  const res=await fetch('/api/admin/issue',{method:'POST',headers:{'content-type':'application/json','x-admin-key':secret},body:JSON.stringify({exam:document.getElementById('exam').value,students:rows})});
+  const res=await fetch('/api/admin/issue',{method:'POST',headers:{'content-type':'application/json','x-admin-key':secret},body:JSON.stringify({exam:document.getElementById('exam').value,students:rows,reissueUsed:document.getElementById('reissueUsed').checked})});
   const data=await res.json();if(!res.ok)throw new Error(data.error||'تعذر إصدار الرموز');
   out.textContent=data.issued.map(x=>x.code?x.name+' ('+x.number+') — الرمز: '+x.code:x.name+' ('+x.number+') — '+(x.note||x.status)).join('\n')+'\n\nرابط الاختبار: '+location.origin+'/'+data.exam+'/';
  }catch(e){out.textContent='حدث خطأ: '+e.message}
