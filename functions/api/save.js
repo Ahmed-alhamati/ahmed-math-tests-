@@ -10,7 +10,10 @@ export async function onRequestPost({request,env}){
   if(await digest(sessionToken)!==saved._tokenHash)return Response.json({error:"جلسة غير صالحة."},{status:403});
   const started=new Date(a.started_at.replace(" ","T")+"Z").getTime();
   if(Date.now()>started+20*60000)return Response.json({error:"انتهى الوقت."},{status:410});
-  await env.DB.prepare("UPDATE attempts SET answers_json=? WHERE id=? AND status='in_progress'").bind(JSON.stringify({_tokenHash:saved._tokenHash,answers}),a.id).run();
+  await env.DB.batch([
+   env.DB.prepare("UPDATE attempts SET answers_json=? WHERE id=? AND status='in_progress'").bind(JSON.stringify({_tokenHash:saved._tokenHash,answers}),a.id),
+   env.DB.prepare("UPDATE students SET last_activity_at=CURRENT_TIMESTAMP WHERE id=?").bind(a.student_id)
+  ]);
   return Response.json({success:true,saved:true});
  }catch(e){return Response.json({error:"تعذر حفظ الإجابات."},{status:500});}
 }
