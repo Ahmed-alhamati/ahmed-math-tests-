@@ -159,7 +159,7 @@ function renderFinalReview(){
   });
   const fb=document.getElementById('fb'+i);
   fb.className='feedback '+(correct?'good':'bad');fb.style.display='block';
-  const explanation=q.tf?(q.f[expected[0]==='true'?0:1]):q.multi?q.f.join(' '):q.f[Number(expected[0])]||'';
+  const explanation=typeof q.tf==='boolean'?q.f[expected[0]==='true'?0:1]:q.multi?q.f.join(' '):q.f[Number(expected[0])]||'';
   fb.textContent=(correct?'إجابة صحيحة. ':'إجابة غير صحيحة أو لم تتم الإجابة. ')+explanation;
  });
 }
