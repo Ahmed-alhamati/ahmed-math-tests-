@@ -26,7 +26,7 @@ document.getElementById('issue').addEventListener('click',async()=>{
  if(!secret||!rows.length){out.textContent='أدخل المفتاح السري وقائمة الطلاب بشكل صحيح.';return}
  try{
   const res=await fetch('/api/admin/issue',{method:'POST',headers:{'content-type':'application/json','x-admin-key':secret},body:JSON.stringify({exam:document.getElementById('exam').value,students:rows,reissueUsed:document.getElementById('reissueUsed').checked})});
-  const data=await res.json();if(!res.ok)throw new Error(data.error||'تعذر إصدار الرموز');
+  const data=await res.json();if(!res.ok)throw new Error((data.error||'تعذر إصدار الرموز')+(data.detail?' — '+data.detail:''));
   out.textContent=data.issued.map(x=>x.code?x.name+' ('+x.number+') — الرمز: '+x.code:x.name+' ('+x.number+') — '+(x.note||x.status)).join('\n')+'\n\nرابط الاختبار: '+location.origin+'/'+data.exam+'/';
  }catch(e){out.textContent='حدث خطأ: '+e.message}
 });
