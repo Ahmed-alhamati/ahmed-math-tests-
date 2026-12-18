@@ -159,7 +159,7 @@ function renderFinalReview(){
    card.appendChild(line);
   });
   const note=document.createElement('div');note.className='review-note';
-  note.textContent=(correct?'إجابتك صحيحة. ':'إجابتك غير صحيحة. ')+(q.h?'التلميح: '+q.h+' ':'')+(q.f?(q.multi?q.f.join(' '):q.f[expected.length?Number(expected[0]):(q.tf?0:1)]||''):'');
+  note.textContent=(correct?'إجابتك صحيحة. ':'إجابتك غير صحيحة. ')+(q.h?'التلميح: '+q.h+' ':'')+(q.f?(q.multi?q.f.join(' '):q.tf?q.f[expected[0]==='true'?0:1]:q.f[Number(expected[0])]||''):'');
   card.appendChild(note);box.appendChild(card);
  });
 }
