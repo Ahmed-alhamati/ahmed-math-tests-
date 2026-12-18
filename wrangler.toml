@@ -1,0 +1,8 @@
+name = "ahmed-math-tests"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-18"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "student-exams-db"
+database_id = "2d2e5462-4cbc-4509-81ab-a2ce880d706b"
