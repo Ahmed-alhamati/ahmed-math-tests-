@@ -95,7 +95,7 @@ function render(){
  questions.forEach((q,i)=>{
   const card=document.createElement('section');card.className='question';card.id='q'+i;
   let opts='';
-  const labels=typeof q.tf==='boolean'?['صحيح','خطأ']:q.a;
+  const labels=Array.isArray(q.a)?q.a:(q.tf===true||q.tf===false?['صحيح','خطأ']:[]);
   labels.forEach((label,j)=>{
    const val=typeof q.tf==='boolean'?String(j===0):String(j);
    const checked=(selected[i]||[]).includes(val);
