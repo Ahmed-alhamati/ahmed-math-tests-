@@ -37,7 +37,7 @@ export async function onRequestPost({ request, env }) {
     }
     const info = EXAMS[exam];
     await env.DB.prepare(
-      "INSERT INTO exams (exam_code,title,total_questions,duration_minutes,is_active) VALUES (?,?,?,?,1) ON CONFLICT(exam_code) DO UPDATE SET title=excluded.title,total_questions=excluded.total_questions,is_active=1"
+      "INSERT INTO exams (exam_code,title,total_questions,duration_minutes,is_active) VALUES (?,?,?,?,1) ON CONFLICT(exam_code) DO UPDATE SET title=excluded.title,total_questions=excluded.total_questions,duration_minutes=excluded.duration_minutes,is_active=1"
     ).bind(exam, info.title, info.total, info.duration || 20).run();
     const examRow = await env.DB.prepare("SELECT id FROM exams WHERE exam_code=?").bind(exam).first();
     const issued = [];
