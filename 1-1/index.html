@@ -89,6 +89,7 @@ function choose(i,j){
   b.classList.toggle('selected',k===j);
  });
  updateProgress();
+ if(examSession)saveExamAnswers().catch(()=>{});
 }
 function updateProgress(){
  const done=answers.filter(x=>x!==null).length;
@@ -134,6 +135,7 @@ async function submitExamAutomatically(){
   const message=document.getElementById('message')||document.getElementById('details');
   if(message)message.textContent='تم تسليم الاختبار. الدرجة المحفوظة: '+data.score+' من '+data.totalQuestions;
   const details=document.getElementById('details');if(details)details.textContent='انتهى الوقت أو تم التسليم. لا يمكن إعادة المحاولة.';
+  localStorage.removeItem('exam-session-'+examCode);
   renderFinalReview();
   result.scrollIntoView({behavior:'smooth'});
  }catch(e){document.getElementById('examClock').textContent='تعذر حفظ النتيجة: '+e.message+' — تواصل مع المعلم.';}
@@ -145,7 +147,7 @@ document.getElementById('startExam').addEventListener('click',async()=>{
  try{
   const res=await fetch('/api/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({exam:examCode,code})});
   const data=await res.json();if(!res.ok)throw new Error(data.error||'تعذر بدء الاختبار');
-  examSession=data;examDeadline=new Date(data.deadline).getTime();
+  examSession=data;localStorage.setItem('exam-session-'+examCode,JSON.stringify({attemptId:data.attemptId,sessionToken:data.sessionToken}));examDeadline=new Date(data.deadline).getTime();
   document.getElementById('examGate').remove();document.getElementById('examClock').style.display='block';
   const name=document.createElement('p');name.textContent='الطالب: '+data.studentName;document.querySelector('.wrap').prepend(name);
   function tick(){const remain=Math.max(0,Math.ceil((examDeadline-Date.now())/1000));document.getElementById('timeLeft').textContent=String(Math.floor(remain/60)).padStart(2,'0')+':'+String(remain%60).padStart(2,'0');if(remain<=0)submitExamAutomatically();}
@@ -175,6 +177,25 @@ document.getElementById('finish').addEventListener('click',async function(ev){
  try{await saveExamAnswers();await submitExamAutomatically();}catch(e){document.getElementById('examClock').textContent='تعذر الحفظ: '+e.message;}
 },true);
 
+
+(async function restoreExamSession(){
+ const raw=localStorage.getItem('exam-session-'+examCode);if(!raw)return;
+ try{
+  const saved=JSON.parse(raw);
+  const res=await fetch('/api/resume',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(saved)});
+  const data=await res.json();
+  if(!res.ok){localStorage.removeItem('exam-session-'+examCode);return;}
+  examSession=data;examDeadline=new Date(data.deadline).getTime();
+  answers=Array(questions.length).fill(null);
+  (data.answers||[]).forEach((v,i)=>{if(i<answers.length&&v!==null&&v!==undefined&&v!=='')answers[i]=Number(v)});
+  render();
+  answers.forEach((v,i)=>{if(v!==null){const card=document.getElementById('q'+i);if(card)card.querySelectorAll('.opt').forEach((b,j)=>b.classList.toggle('selected',j===v));}});
+  document.getElementById('examGate').remove();document.getElementById('examClock').style.display='block';
+  const name=document.createElement('p');name.textContent='تمت استعادة المحاولة · الطالب: '+data.studentName;document.querySelector('.wrap').prepend(name);
+  function tick(){const remain=Math.max(0,Math.ceil((examDeadline-Date.now())/1000));document.getElementById('timeLeft').textContent=String(Math.floor(remain/60)).padStart(2,'0')+':'+String(remain%60).padStart(2,'0');if(remain<=0)submitExamAutomatically();}
+  tick();examTimer=setInterval(tick,500);window.examAutoSave=setInterval(()=>saveExamAnswers().catch(()=>{}),5000);
+ }catch(e){console.error('Resume failed',e);}
+})();
 </script>
 <script>(function(){if(new URLSearchParams(location.search).get('preview')!=='teacher')return;const gate=document.getElementById('examGate')||document.getElementById('gate');if(gate)gate.style.display='none';['finish','reset','startExam','submit'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none'});document.querySelectorAll('#quiz button,#quiz input').forEach(el=>{el.disabled=true;el.style.cursor='default'});const note=document.createElement('div');note.textContent='وضع معاينة للمعلم — لا تُسجّل إجابات ولا تُحتسب محاولة.';note.style.cssText='position:sticky;top:0;z-index:1001;background:#e8f6f5;color:#075b62;padding:10px;text-align:center;font-weight:bold';document.body.prepend(note)})();</script></body>
 </html>
