@@ -8,7 +8,7 @@ body{font-family:Tahoma,Arial;background:#f3f6fb;color:#172536;margin:0;padding:
 <h1>لوحة إدارة اختبارات الطلاب</h1>
 <p>أدخل المفتاح السري الذي أنشأته في Cloudflare، ثم أضف بيانات الطلاب. كل طالب يحصل على رمز خاص بالاختبار المختار.</p>
 <label>مفتاح الإدارة السري</label><input id="secret" type="password" autocomplete="off" placeholder="ADMIN_SECRET">
-<div class="row"><div><label>الاختبار</label><select id="exam"><option value="1-1">خصائص الأعداد الحقيقية (1-1)</option><option value="1-2">العلاقات والدوال (1-2)</option></select></div><div><label>المدة</label><input value="20 دقيقة (ثابتة)" disabled></div></div>
+<div class="row"><div><label>الاختبار</label><select id="exam"><option value="1-1">خصائص الأعداد الحقيقية (1-1)</option><option value="1-2">العلاقات والدوال (1-2)</option><option value="diagnostic-1-2">الاختبار التشخيصي (الفصلان 1 و2)</option></select></div><div><label>المدة</label><input value="20 دقيقة (ثابتة)" disabled></div></div>
 <label>قائمة الطلاب (اسم الطالب ثم فاصلة ثم الرقم الطلابي، طالب في كل سطر)</label>
 <textarea id="students" placeholder="أحمد محمد, 2026001&#10;سارة علي, 2026002"></textarea>
 <p class="hint">لن نخزن المفتاح في المتصفح. انسخ الرموز التي ستظهر بعد الإصدار ووزّع كل رمز على صاحبه فقط.</p>
