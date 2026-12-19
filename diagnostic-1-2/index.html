@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الاختبار التشخيصي – رياضيات 2-1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172536;font-family:Tahoma,Arial;line-height:1.8}.wrap{max-width:850px;margin:22px auto;padding:0 14px}.hero,.card,.panel{background:white;border:1px solid #dbe3ed;border-radius:16px;padding:20px;margin:14px 0}.hero{background:linear-gradient(125deg,#075b9b,#1685a4);color:white}.hero h1{margin:0}.meta{font-size:13px;opacity:.9}.q{padding:16px 0;border-bottom:1px solid #e5eaf0}.q:last-child{border:0}.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.opt{font:inherit;text-align:right;padding:10px;border:1px solid #cbd5e1;border-radius:9px;background:white;cursor:pointer}.opt.sel{border:2px solid #1769aa;background:#eaf4fc}.opt:disabled{cursor:default}.opt.good{background:#dcfce7;border:2px solid #15803d}.opt.bad{background:#fee2e2;border:2px solid #b91c1c}.btn{font:inherit;border:0;border-radius:9px;padding:12px 18px;background:#1769aa;color:white;font-weight:bold;cursor:pointer;width:100%;margin-top:12px}.muted{color:#64748b;font-size:13px}.bar{height:8px;background:#e5e7eb;border-radius:9px;overflow:hidden}.bar span{display:block;height:100%;width:0;background:#0f8b8d}.feedback{font-size:13px;margin-top:7px}.hidden{display:none!important}@media(max-width:600px){.opts{grid-template-columns:1fr}}
+</style></head><body>
+<div id="gate" style="position:fixed;inset:0;background:#f3f6fb;z-index:10;display:grid;place-items:center;padding:16px"><div class="panel" style="max-width:430px;width:100%"><h2>الاختبار التشخيصي – رياضيات 2-1</h2><p>أدخل رمز الدخول الذي أرسله لك المعلم.</p><input id="code" placeholder="رمز الدخول" autocomplete="off" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px"><button class="btn" id="start">بدء الاختبار</button><p id="gateMsg" style="color:#b91c1c"></p></div></div>
+<div class="wrap"><header class="hero"><div class="meta">الصف الثاني الثانوي • الفصلان الأول والثاني</div><h1>الاختبار التشخيصي</h1><p>20 سؤالاً – اختيار من متعدد – مدة الاختبار 20 دقيقة</p><div id="clock" class="hidden">الوقت المتبقي: <b id="time">20:00</b></div></header>
+<section class="card"><div id="progressText">تمت الإجابة عن 0 من 20</div><div class="bar"><span id="progress"></span></div></section><main id="quiz"></main><button id="submit" class="btn hidden">تسليم الاختبار</button><section id="result" class="card hidden"></section></div>
+<script>
+const exam='diagnostic-1-2';
+const questions=[
+['الفصل الأول','أي الأعداد الآتية عدد غير نسبي؟',['0.25','√16','√7','−3'],2],
+['الفصل الأول','ما النظير الضربي للعدد −5/8؟',['5/8','−8/5','8/5','−5/8'],1],
+['الفصل الأول','إذا كانت f(x)=2x−3، فما قيمة f(4)؟',['5','8','11','−5'],0],
+['الفصل الأول','أي العلاقات الآتية تمثل دالة؟',['(1,2)، (1,3)، (2,4)','(1,2)، (2,3)، (3,4)','(2,1)، (2,4)، (3,5)','(0,1)، (0,2)، (0,3)'],1],
+['الفصل الأول','ما قيمة |−7|؟',['−7','0','7','14'],2],
+['الفصل الأول','أي نقطة تحقق المتباينة y > 2x + 1؟',['(0,0)','(0,2)','(1,2)','(2,4)'],1],
+['الفصل الأول','حل المتباينة |x| ≤ 3 هو:',['x ≤ −3','x ≥ 3','−3 ≤ x ≤ 3','x < −3 أو x > 3'],2],
+['الفصل الأول','ما حل نظام المتباينات x ≥ 0 و y ≥ 0؟',['الربع الأول فقط مع المحورين','الربع الثالث فقط','الربع الثاني فقط','الربع الرابع فقط'],0],
+['الفصل الأول','في البرمجة الخطية، أين نبحث عادة عن الحل الأمثل؟',['أي نقطة عشوائية','رؤوس منطقة الحل الممكن','نقطة الأصل دائماً','خارج منطقة الحل'],1],
+['الفصل الأول','إذا كانت دالة الربح P=5x+3y، وكان أحد رؤوس منطقة الحل (4,2)، فما قيمة الربح عند هذه النقطة؟',['20','22','26','32'],2],
+['الفصل الثاني','مصفوفة تحتوي على 3 صفوف و4 أعمدة، ما رتبتها وفق اصطلاح الكتاب؟',['3×4','4×3','7×1','12×1'],1],
+['الفصل الثاني','إذا كانت A=[[2,5],[−1,3]]، فما قيمة العنصر a₂₁؟',['2','5','−1','3'],2],
+['الفصل الثاني','متى تكون مصفوفتان متساويتين؟',['إذا كان مجموع عناصرهما متساوياً','إذا تساوت الرتبة والعناصر المتناظرة','إذا كان لهما عدد الأعمدة نفسه فقط','إذا احتوتا على الأعداد نفسها بأي ترتيب'],1],
+['الفصل الثاني','إذا كانت A=[[1,2],[3,4]] و B=[[2,1],[0,3]]، فما A+B؟',['[[3,3],[3,7]]','[[2,2],[3,12]]','[[−1,1],[3,1]]','[[3,2],[0,7]]'],0],
+['الفصل الثاني','إذا كانت A=[[3,−2],[1,4]]، فما 2A؟',['[[3,−4],[2,4]]','[[6,−4],[2,8]]','[[5,0],[3,6]]','[[6,−2],[1,8]]'],1],
+['الفصل الثاني','إذا كانت A رتبتها 2×3 و B رتبتها 3×4، فما رتبة AB؟',['3×3','2×4','4×2','2×3'],1],
+['الفصل الثاني','ما قيمة محدد المصفوفة [[2,3],[1,4]]؟',['5','8','11','−5'],0],
+['الفصل الثاني','إذا كان محدد مصفوفة مربعة يساوي صفراً، فإن المصفوفة:',['لها نظير ضربي','ليس لها نظير ضربي','تساوي مصفوفة الوحدة','لا بد أن تكون صفرية'],1],
+['الفصل الثاني','ما النظير الضربي للمصفوفة [[1,0],[0,1]]؟',['المصفوفة الصفرية','−I','مصفوفة الوحدة نفسها','لا يوجد'],2],
+['الفصل الثاني','باستخدام قاعدة كرامر، إذا كان محدد معاملات النظام لا يساوي صفراً، فإن النظام:',['ليس له حل','له حل وحيد','له عدد لا نهائي من الحلول','لا يمكن حله'],1]
+];
+let answers=Array(20).fill(null),session=null,deadline=0,timer=null,finished=false;
+const quiz=document.getElementById('quiz');
+function render(){quiz.innerHTML='';questions.forEach((q,i)=>{let d=document.createElement('section');d.className='card q';d.innerHTML='<b>السؤال '+(i+1)+' • '+q[0]+'</b><p>'+q[1]+'</p><div class="opts">'+q[2].map((v,j)=>'<button class="opt" data-i="'+i+'" data-j="'+j+'">'+String.fromCharCode(65+j)+'. '+v+'</button>').join('')+'</div>';quiz.appendChild(d)});quiz.querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(+b.dataset.i,+b.dataset.j));}
+function choose(i,j){if(finished)return;answers[i]=j;let card=quiz.children[i];card.querySelectorAll('.opt').forEach((b,k)=>b.classList.toggle('sel',k===j));progress();}
+function progress(){let n=answers.filter(x=>x!==null).length;document.getElementById('progressText').textContent='تمت الإجابة عن '+n+' من 20';document.getElementById('progress').style.width=(n*5)+'%';}
+async function start(){let code=document.getElementById('code').value.trim();if(!code){document.getElementById('gateMsg').textContent='أدخل رمز الدخول.';return}let r=await fetch('/api/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({exam,code})});let d=await r.json();if(!r.ok){document.getElementById('gateMsg').textContent=d.error||'تعذر بدء الاختبار';return}session=d;deadline=new Date(d.deadline).getTime();document.getElementById('gate').classList.add('hidden');document.getElementById('clock').classList.remove('hidden');document.getElementById('submit').classList.remove('hidden');render();tick();timer=setInterval(tick,1000);}
+function tick(){let left=Math.max(0,deadline-Date.now());document.getElementById('time').textContent=String(Math.floor(left/60000)).padStart(2,'0')+':'+String(Math.floor(left%60000/1000)).padStart(2,'0');if(left<=0)finish();}
+async function finish(){if(finished||!session)return;finished=true;clearInterval(timer);document.querySelectorAll('.opt').forEach(b=>b.disabled=true);document.getElementById('submit').disabled=true;await fetch('/api/save',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({attemptId:session.attemptId,sessionToken:session.sessionToken,answers:answers.map(x=>x===null?null:String(x))})}).catch(()=>{});let r=await fetch('/api/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({attemptId:session.attemptId,sessionToken:session.sessionToken})});let d=await r.json();let el=document.getElementById('result');el.classList.remove('hidden');if(!r.ok){el.textContent=d.error||'تعذر تسليم الاختبار.';return}el.innerHTML='<h2>تم تسليم الاختبار</h2><p>أحسنت '+d.studentName+'</p><h1>'+d.score+' / '+d.totalQuestions+'</h1><p>تم تسجيل نتيجتك لدى المعلم.</p>';window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});}
+document.getElementById('start').onclick=start;document.getElementById('submit').onclick=finish;document.getElementById('code').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
+</script></body></html>
