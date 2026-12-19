@@ -9,7 +9,8 @@ function makeCode() {
 }
 const EXAMS = {
   "1-1": { title: "خصائص الأعداد الحقيقية (1-1)", total: 15 },
-  "1-2": { title: "العلاقات والدوال (1-2)", total: 10 }
+  "1-2": { title: "العلاقات والدوال (1-2)", total: 10 },
+  "diagnostic-1-2": { title: "الاختبار التشخيصي – الفصلان الأول والثاني", total: 20 }
 };
 export async function onRequestPost({ request, env }) {
   try {
