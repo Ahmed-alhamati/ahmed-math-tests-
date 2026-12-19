@@ -1,4 +1,4 @@
-const KEYS={"1-1":[1,2,1,2,1,2,2,1,1,0,1,0,2,1,1],"1-2":[["0"],["1"],["1"],["0"],["1"],["2"],["0","1"],["true"],["false"],["2"]],"diagnostic-1-2": [2,1,0,1,2,1,2,0,1,2,1,2,1,0,1,1,0,1,2,1]};
+const KEYS={"1-1":[1,2,1,2,1,2,2,1,1,0,1,0,2,1,1],"1-2":[["0"],["1"],["1"],["0"],["1"],["2"],["0","1"],["true"],["false"],["2"]],"diagnostic-1-2": [2,1,0,1,2,1,2,0,1,2,1,2,1,0,1,1,0,1,2,1],"1-3":[1,1,2,1,1,0,1,2],"1-4":[1,2,1,1,0,1,1,1],"1-5":[1,2,2,0,0,3,1,0],"1-6":[0,0,0,0,2,2,0,0],"2-1":[0,1,0,1,1,1,3,0],"2-2":[0,0,0,0,0,1,0,1],"2-3":[0,0,1,0,0,1,0,0],"2-4":[0,0,1,0,1,0,1,0],"2-5":[0,0,0,0,1,0,0,0],"midterm-1":[1,0,1,0,1,2,1,1,0,2],"midterm-2":[1,0,0,0,0,0,1,0,1,0],"chapter-1-final":[1,0,1,0,1,1,1,0,2,0,0],"chapter-2-final":[1,0,0,0,0,0,0,0,0,0,0]};
 async function digest(value){const b=new TextEncoder().encode(value);const d=await crypto.subtle.digest("SHA-256",b);return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("");}
 function norm(v){return Array.isArray(v)?v.map(String).sort().join(","):String(v);}
 export async function onRequestPost({request,env}){
@@ -12,7 +12,7 @@ export async function onRequestPost({request,env}){
   if(await digest(sessionToken)!==saved._tokenHash)return Response.json({error:"جلسة غير صالحة."},{status:403});
   const key=KEYS[a.exam_code];if(!key)return Response.json({error:"مفتاح التصحيح غير متاح."},{status:500});
   const started=new Date(a.started_at.replace(" ","T")+"Z").getTime();
-  const expired=Date.now()>started+Math.min(20,Number(a.duration_minutes)||20)*60000;
+  const expired=Date.now()>started+Math.min(60,Number(a.duration_minutes)||20)*60000;
   const answers=Array.isArray(saved.answers)?saved.answers:[];
   const score=key.reduce((n,k,i)=>n+(norm(answers[i]??[])===norm(k)?1:0),0);
   const result=await env.DB.prepare("UPDATE attempts SET score=?,status='submitted',submitted_at=datetime('now') WHERE id=? AND status='in_progress' RETURNING id").bind(score,a.id).first();
