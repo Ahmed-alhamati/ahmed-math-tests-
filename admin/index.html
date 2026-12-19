@@ -1,49 +1,45 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>إدارة اختبارات الطلاب</title>
+<title>لوحة المعلم | إدارة الاختبارات</title>
 <style>
-body{font-family:Tahoma,Arial;background:#f3f6fb;color:#172536;margin:0;padding:24px}main{max-width:850px;margin:auto;background:white;padding:24px;border-radius:16px;box-shadow:0 4px 20px #1232}h1{margin-top:0}label{display:block;margin:14px 0 6px;font-weight:bold}input,select,textarea,button{font:inherit;padding:11px;border:1px solid #cbd5e1;border-radius:9px;width:100%;box-sizing:border-box}textarea{min-height:150px;direction:rtl}button{background:#1769aa;color:white;border:0;font-weight:bold;cursor:pointer;margin-top:14px}.hint{color:#64748b;font-size:13px}.result{white-space:pre-wrap;background:#f8fafc;padding:14px;border-radius:9px;margin-top:16px;direction:rtl}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.row{grid-template-columns:1fr}}
+:root{font-family:Tahoma,Arial;color:#172536;background:#f3f6fb}*{box-sizing:border-box}body{margin:0;padding:26px}main{max-width:1100px;margin:auto}header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}.sub{color:#64748b;margin-top:5px}.panel,.student{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:20px;box-shadow:0 5px 20px #0f172a0a;margin-bottom:18px}.login{max-width:480px;margin:8vh auto}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.student h2{margin:0 0 5px}.tag{display:inline-block;background:#eaf2ff;color:#1555a0;padding:5px 10px;border-radius:30px;font-size:12px}label{display:block;font-weight:bold;margin:13px 0 6px}input,select,button{font:inherit;padding:11px;border:1px solid #cbd5e1;border-radius:9px;width:100%;background:#fff}button{background:#1769aa;color:white;border:0;font-weight:bold;cursor:pointer;margin-top:12px}button.secondary{background:#e9eef5;color:#203247}.hint{font-size:13px;color:#64748b;line-height:1.7}.out{margin-top:12px;padding:12px;background:#f8fafc;border-radius:9px;overflow-wrap:anywhere;white-space:pre-wrap}.hidden{display:none}.actions{display:flex;gap:10px}.actions button{flex:1}.results{overflow:auto}table{border-collapse:collapse;width:100%;min-width:600px}td,th{text-align:right;padding:10px;border-bottom:1px solid #e5e7eb}@media(max-width:760px){body{padding:14px}.grid{grid-template-columns:1fr}}
 </style>
 <main>
-<h1>لوحة إدارة اختبارات الطلاب</h1>
-<p>أدخل المفتاح السري الذي أنشأته في Cloudflare، ثم أضف بيانات الطلاب. كل طالب يحصل على رمز خاص بالاختبار المختار.</p>
-<label>مفتاح الإدارة السري</label><input id="secret" type="password" autocomplete="off" placeholder="ADMIN_SECRET">
-<div class="row"><div><label>الاختبار</label><select id="exam"><option value="1-1">خصائص الأعداد الحقيقية (1-1)</option><option value="1-2">العلاقات والدوال (1-2)</option><option value="diagnostic-1-2">الاختبار التشخيصي (الفصلان 1 و2)</option></select></div><div><label>المدة</label><input value="20 دقيقة (ثابتة)" disabled></div></div>
-<label>قائمة الطلاب (اسم الطالب ثم فاصلة ثم الرقم الطلابي، طالب في كل سطر)</label>
-<textarea id="students" placeholder="أحمد محمد, 2026001&#10;سارة علي, 2026002"></textarea>
-<p class="hint">لن نخزن المفتاح في المتصفح. انسخ الرموز التي ستظهر بعد الإصدار ووزّع كل رمز على صاحبه فقط.</p>
-<label style="display:flex;align-items:center;gap:8px;font-weight:normal"><input id="reissueUsed" type="checkbox" style="width:auto"> إعادة إصدار رمز بديل إذا كان الرمز السابق مستخدماً (مع الاحتفاظ بالمحاولة السابقة)</label>
-<p class="hint">استخدم هذا الخيار فقط عند الحاجة إلى محاولة اختبار جديدة للطالب. لن تُحذف النتائج أو المحاولات السابقة.</p>
-<button id="issue">إصدار رموز الدخول</button>
-<div class="result" id="result" hidden></div>
-<button id="loadResults" type="button">عرض نتائج الطلاب</button><div class="result" id="results" hidden></div>
-</main>
+<section id="login" class="panel login"><h1>لوحة المعلم</h1><p class="sub">إدارة الطالبين والاختبارات والنتائج</p><label>مفتاح الإدارة السري</label><input id="secret" type="password" autocomplete="current-password" placeholder="أدخل مفتاح الإدارة"><button id="enter">دخول لوحة التحكم</button><div id="loginMsg" class="out hidden"></div></section>
+<section id="dashboard" class="hidden">
+<header><div><h1>لوحة المعلم</h1><div class="sub">إدارة مستقلة لكل طالب حسب مرحلته ومواده</div></div><button id="logout" class="secondary" style="width:auto">تسجيل الخروج</button></header>
+<div class="grid">
+<section class="student" data-number="0102"><span class="tag">الطالب الأول · الأول متوسط</span><h2>علي محمد علي الحماطي</h2><div class="sub">الرقم الطلابي: 0102</div>
+<label>المرحلة الدراسية</label><select disabled><option>الأول متوسط</option></select>
+<label>الطالب</label><select class="studentPick"><option value="0102">علي محمد علي الحماطي — 0102</option></select>
+<label>المادة</label><select class="subject"><option value="math">الرياضيات</option><option value="english">اللغة الإنجليزية</option></select>
+<label>الفصل الدراسي</label><select class="term"><option value="1">الفصل الأول</option><option value="2">الفصل الثاني</option><option value="3">الفصل الثالث</option></select>
+<label>الاختبار</label><select class="exam"><option value="">لا توجد اختبارات منشورة لهذه المادة حالياً</option></select>
+<button class="save">حفظ بيانات الطالب</button><button class="issue">إصدار رمز الاختبار</button><div class="out status hidden"></div>
+</section>
+<section class="student" data-number="0103"><span class="tag">الطالب الثاني · الثاني ثانوي</span><h2>صدام حسين علي الحماطي</h2><div class="sub">الرقم الطلابي: 0103</div>
+<label>المرحلة الدراسية</label><select disabled><option>الثاني ثانوي</option></select>
+<label>الطالب</label><select class="studentPick"><option value="0103">صدام حسين علي الحماطي — 0103</option></select>
+<label>المادة</label><select class="subject"><option value="math">الرياضيات</option><option value="english">اللغة الإنجليزية</option><option value="physics">الفيزياء</option><option value="chemistry">الكيمياء</option><option value="biology">الأحياء</option></select>
+<label>الفصل الدراسي</label><select class="term"><option value="1">الفصل الأول</option><option value="2">الفصل الثاني</option><option value="3">الفصل الثالث</option></select>
+<label>الاختبار</label><select class="exam"><option value="1-1">خصائص الأعداد الحقيقية (1-1)</option><option value="1-2">العلاقات والدوال (1-2)</option><option value="diagnostic-1-2">الاختبار التشخيصي – الفصلان الأول والثاني</option></select>
+<button class="save">حفظ بيانات الطالب</button><button class="issue">إصدار رمز الاختبار</button><div class="out status hidden"></div>
+</section></div>
+<section class="panel"><h2>نتائج الاختبارات</h2><p class="hint">تعرض المحاولات المسجلة للطالبين.</p><button id="loadResults">تحديث النتائج</button><div id="results" class="results out hidden"></div></section>
+</section></main>
 <script>
-document.getElementById('issue').addEventListener('click',async()=>{
- const secret=document.getElementById('secret').value.trim();
- const rows=document.getElementById('students').value.split(/\r?\n/).map(line=>{const p=line.split(',');return {name:(p[0]||'').trim(),number:(p.slice(1).join(',')||'').trim()}}).filter(x=>x.name&&x.number);
- const out=document.getElementById('result');out.hidden=false;out.textContent='جارٍ إصدار الرموز...';
- if(!secret||!rows.length){out.textContent='أدخل المفتاح السري وقائمة الطلاب بشكل صحيح.';return}
- try{
-  const res=await fetch('/api/admin/issue',{method:'POST',headers:{'content-type':'application/json','x-admin-key':secret},body:JSON.stringify({exam:document.getElementById('exam').value,students:rows,reissueUsed:document.getElementById('reissueUsed').checked})});
-  const data=await res.json();if(!res.ok)throw new Error((data.error||'تعذر إصدار الرموز')+(data.detail?' — '+data.detail:''));
-  out.textContent=data.issued.map(x=>x.code?x.name+' ('+x.number+') — الرمز: '+x.code:x.name+' ('+x.number+') — '+(x.note||x.status)).join('\n')+'\n\nرابط الاختبار: '+location.origin+'/'+data.exam+'/';
- }catch(e){out.textContent='حدث خطأ: '+e.message}
-});
- 
-document.getElementById('loadResults').addEventListener('click',async()=>{
- const secret=document.getElementById('secret').value.trim(),out=document.getElementById('results');
- out.hidden=false;out.textContent='جارٍ تحميل النتائج...';
- if(!secret){out.textContent='أدخل مفتاح الإدارة أولاً.';return}
- try{
-  const res=await fetch('/api/admin/results',{headers:{'x-admin-key':secret}});
-  const data=await res.json();if(!res.ok)throw new Error(data.error||'تعذر جلب النتائج');
-  if(!data.results.length){out.textContent='لا توجد محاولات مسجلة حتى الآن.';return}
-  const table=document.createElement('table');table.style='width:100%;border-collapse:collapse;background:white';
-  const headers=['الطالب','الرقم','الاختبار','الدرجة','الحالة','وقت التسليم'];
-  const tr=document.createElement('tr');headers.forEach(h=>{const th=document.createElement('th');th.textContent=h;th.style='padding:8px;border-bottom:1px solid #ddd;text-align:right';tr.appendChild(th)});table.appendChild(tr);
-  data.results.forEach(x=>{const row=document.createElement('tr');[x.student_name,x.student_number,x.exam_title,(x.score==null?'—':x.score+' / '+x.total_questions),x.status==='submitted'?'مسلّم':'قيد الاختبار',x.submitted_at||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;td.style='padding:8px;border-bottom:1px solid #eee';row.appendChild(td)});table.appendChild(row)});
-  out.textContent='';out.appendChild(table);
- }catch(e){out.textContent='حدث خطأ: '+e.message}
-});
+let secret='';
+const examsBySubject={math:[{id:'1-1',label:'خصائص الأعداد الحقيقية (1-1)'},{id:'1-2',label:'العلاقات والدوال (1-2)'},{id:'diagnostic-1-2',label:'الاختبار التشخيصي – الفصلان الأول والثاني'}],english:[],physics:[],chemistry:[],biology:[]};
+function headers(){return {'content-type':'application/json','x-admin-key':secret}}
+function setupCard(card){
+ const subject=card.querySelector('.subject'),exam=card.querySelector('.exam'),stage=card.dataset.number==='0102'?'middle-1':'secondary-2';
+ function refresh(){const options=stage==='secondary-2'&&subject.value==='math'?examsBySubject.math:[];exam.innerHTML='';if(!options.length){const o=document.createElement('option');o.value='';o.textContent='لا توجد اختبارات منشورة لهذه المادة حالياً';exam.append(o)}else options.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.label;exam.append(o)})}
+ subject.addEventListener('change',refresh);refresh();
+ card.querySelector('.save').addEventListener('click',async()=>{const out=card.querySelector('.status');out.classList.remove('hidden');out.textContent='جارٍ الحفظ...';try{const name=card.querySelector('h2').textContent;const r=await fetch('/api/admin/students',{method:'POST',headers:headers(),body:JSON.stringify({number:card.dataset.number,name,stage})});const d=await r.json();if(!r.ok)throw Error(d.error||'تعذر الحفظ');out.textContent='تم حفظ بيانات الطالب بنجاح.'}catch(e){out.textContent='تعذر الحفظ: '+e.message}});
+ card.querySelector('.issue').addEventListener('click',async()=>{const out=card.querySelector('.status'),selected=exam.value;out.classList.remove('hidden');if(!selected){out.textContent='لا يوجد اختبار منشور لهذه المادة حالياً.';return}if(!confirm('إصدار رمز اختبار لهذا الطالب؟'))return;out.textContent='جارٍ إصدار الرمز...';try{const name=card.querySelector('h2').textContent;const r=await fetch('/api/admin/issue',{method:'POST',headers:headers(),body:JSON.stringify({exam:selected,students:[{name,number:card.dataset.number}]})});const d=await r.json();if(!r.ok)throw Error(d.error||'تعذر الإصدار');const item=d.issued[0];out.textContent=item.code?'تم إصدار الرمز: '+item.code+'\nرابط الاختبار: '+location.origin+'/'+selected+'/':(item.note||'يوجد رمز سابق لهذا الطالب.')}catch(e){out.textContent='تعذر الإصدار: '+e.message}});
+}
+document.querySelectorAll('.student').forEach(setupCard);
+document.getElementById('enter').onclick=async()=>{secret=document.getElementById('secret').value.trim();const msg=document.getElementById('loginMsg');msg.classList.remove('hidden');if(!secret){msg.textContent='أدخل مفتاح الإدارة.';return}try{const r=await fetch('/api/admin/students',{headers:headers()});const d=await r.json();if(!r.ok)throw Error(d.error||'فشل التحقق');document.getElementById('login').classList.add('hidden');document.getElementById('dashboard').classList.remove('hidden')}catch(e){msg.textContent='تعذر الدخول: '+e.message}};
+document.getElementById('logout').onclick=()=>{secret='';document.getElementById('dashboard').classList.add('hidden');document.getElementById('login').classList.remove('hidden');document.getElementById('secret').value=''};
+document.getElementById('loadResults').onclick=async()=>{const out=document.getElementById('results');out.classList.remove('hidden');out.textContent='جارٍ التحميل...';try{const r=await fetch('/api/admin/results',{headers:headers()});const d=await r.json();if(!r.ok)throw Error(d.error||'تعذر التحميل');const rows=(d.results||[]).filter(x=>['0102','0103'].includes(x.student_number));if(!rows.length){out.textContent='لا توجد نتائج مسجلة بعد.';return}const table=document.createElement('table'),head=document.createElement('tr');['الطالب','الرقم','الاختبار','الدرجة','الحالة','تاريخ التسليم'].forEach(x=>{const th=document.createElement('th');th.textContent=x;head.append(th)});table.append(head);rows.forEach(x=>{const tr=document.createElement('tr');[x.student_name,x.student_number,x.exam_title,x.score==null?'—':x.score+' / '+x.total_questions,x.status==='submitted'?'مسلّم':'قيد الاختبار',x.submitted_at||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});table.append(tr)});out.textContent='';out.append(table)}catch(e){out.textContent='تعذر تحميل النتائج: '+e.message}};
 </script></html>
