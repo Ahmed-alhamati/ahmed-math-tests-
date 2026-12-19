@@ -193,5 +193,5 @@ document.getElementById('startExam').addEventListener('click',async()=>{
 document.getElementById('finish').addEventListener('click',function(ev){if(!examSession||examSubmitted)return;ev.preventDefault();ev.stopImmediatePropagation();submitExamAutomatically();},true);
 
 </script>
-</body>
+<script>(function(){if(new URLSearchParams(location.search).get('preview')!=='teacher')return;const gate=document.getElementById('examGate')||document.getElementById('gate');if(gate)gate.style.display='none';['finish','reset','startExam','submit'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none'});document.querySelectorAll('#quiz button,#quiz input').forEach(el=>{el.disabled=true;el.style.cursor='default'});const note=document.createElement('div');note.textContent='وضع معاينة للمعلم — لا تُسجّل إجابات ولا تُحتسب محاولة.';note.style.cssText='position:sticky;top:0;z-index:1001;background:#e8f6f5;color:#075b62;padding:10px;text-align:center;font-weight:bold';document.body.prepend(note)})();</script></body>
 </html>
