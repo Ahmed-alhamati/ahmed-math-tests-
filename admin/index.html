@@ -17,6 +17,39 @@ body{font-family:Tahoma,Arial;background:#f3f6fb;color:#172536;margin:0;padding:
 <button id="issue">إصدار رموز الدخول</button>
 <div class="result" id="result" hidden></div>
 <button id="loadResults" type="button">عرض نتائج الطلاب</button><div class="result" id="results" hidden></div>
+
+<section style="margin-top:28px;border-top:2px solid #e2e8f0;padding-top:22px">
+<h2>المكتبة الدراسية</h2>
+<p class="hint">أضف الهيكل الدراسي والكتب والدروس. أي شرح أو سؤال تضيفه يبدأ كمسودة ولا يظهر للطلاب حتى تعتمده.</p>
+<label>مفتاح الإدارة للمكتبة</label><input id="libSecret" type="password" autocomplete="off" placeholder="أدخل ADMIN_SECRET">
+<div class="row">
+<div><label>إضافة مرحلة دراسية</label><input id="stageName" placeholder="مثال: المرحلة الثانوية"><button type="button" id="addStage">إضافة المرحلة</button></div>
+<div><label>إضافة صف</label><select id="gradeStage"></select><input id="gradeName" placeholder="مثال: الثاني الثانوي"><button type="button" id="addGrade">إضافة الصف</button></div>
+<div><label>إضافة مادة</label><input id="subjectName" placeholder="مثال: الرياضيات"><button type="button" id="addSubject">إضافة المادة</button></div>
+<div><label>إضافة فصل دراسي</label><input id="termName" placeholder="مثال: الفصل الدراسي الأول"><button type="button" id="addTerm">إضافة الفصل</button></div>
+</div>
+<h3>إضافة كتاب</h3>
+<div class="row">
+<div><label>اسم الكتاب</label><input id="bookTitle" placeholder="اسم الكتاب"></div>
+<div><label>المادة</label><select id="bookSubject"></select></div>
+<div><label>الصف</label><select id="bookGrade"></select></div>
+<div><label>الفصل الدراسي</label><select id="bookTerm"></select></div>
+</div>
+<button type="button" id="addBook">حفظ بيانات الكتاب</button>
+<h3>إضافة وحدة ودرس</h3>
+<div class="row">
+<div><label>الكتاب</label><select id="unitBook"></select><input id="unitNumber" placeholder="رقم الوحدة"><input id="unitTitle" placeholder="عنوان الوحدة"><button type="button" id="addUnit">إضافة الوحدة</button></div>
+<div><label>الوحدة</label><select id="lessonUnit"></select><input id="lessonNumber" placeholder="رقم الدرس"><input id="lessonTitle" placeholder="عنوان الدرس"><button type="button" id="addLesson">إضافة الدرس</button></div>
+</div>
+<h3>إضافة محتوى تعليمي للمراجعة</h3>
+<label>الدرس</label><select id="materialLesson"></select>
+<div class="row"><div><label>نوع المحتوى</label><select id="materialType"><option value="explanation">شرح مبسط</option><option value="summary">ملخص</option><option value="example">أمثلة محلولة</option><option value="exercise">تدريبات وأسئلة</option><option value="teacher_note">ملاحظات المعلم</option></select></div><div><label>عنوان المحتوى</label><input id="materialTitle" placeholder="عنوان مختصر"></div></div>
+<label>المحتوى</label><textarea id="materialContent" placeholder="ألصق هنا الشرح أو الأمثلة أو الأسئلة التي أعددناها معاً."></textarea>
+<button type="button" id="addMaterial">حفظ كمسودة للمراجعة</button>
+<h3>المحتوى المحفوظ</h3><div id="libraryItems" class="result">أدخل مفتاح الإدارة ثم اضغط تحديث المكتبة.</div>
+<button type="button" id="refreshLibrary">تحديث المكتبة</button>
+<div id="libraryMessage" class="result" hidden></div>
+</section>
 </main>
 <script>
 document.getElementById('issue').addEventListener('click',async()=>{
@@ -46,4 +79,58 @@ document.getElementById('loadResults').addEventListener('click',async()=>{
   out.textContent='';out.appendChild(table);
  }catch(e){out.textContent='حدث خطأ: '+e.message}
 });
-</script></html>
+</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let library=null;
+const msg=t=>{const e=$('libraryMessage');e.hidden=false;e.textContent=t};
+const secret=()=>$('libSecret').value.trim();
+async function api(method='GET',body){
+ const r=await fetch('/api/admin/library',{method,headers:{'content-type':'application/json','x-admin-key':secret()},body:body?JSON.stringify(body):undefined});
+ const d=await r.json();if(!r.ok)throw new Error(d.error+(d.detail?' — '+d.detail:''));return d;
+}
+function fill(id,items,label,empty='لا يوجد'){
+ const s=$(id),old=s.value;s.replaceChildren();
+ const first=document.createElement('option');first.value='';first.textContent=empty;s.append(first);
+ items.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=label(x);s.append(o)});
+ if([...s.options].some(o=>o.value===old))s.value=old;
+}
+function render(){
+ fill('gradeStage',library.stages,x=>x.name,'اختر المرحلة');
+ fill('bookSubject',library.subjects,x=>x.name,'اختر المادة');
+ fill('bookGrade',library.grades,x=>x.stage_name+' — '+x.name,'اختر الصف (اختياري)');
+ fill('bookTerm',library.terms,x=>x.name,'اختر الفصل (اختياري)');
+ fill('unitBook',library.books,x=>x.title,'اختر الكتاب');
+ fill('lessonUnit',library.units,x=>x.book_title+' — '+x.title,'اختر الوحدة');
+ fill('materialLesson',library.lessons,x=>x.book_title+' — '+x.unit_title+' — '+x.title,'اختر الدرس');
+ const box=$('libraryItems');box.replaceChildren();
+ const items=library.materials||[];
+ if(!items.length){box.textContent='لا يوجد محتوى محفوظ حتى الآن.';return}
+ items.forEach(m=>{
+  const card=document.createElement('div');card.style='padding:10px;border-bottom:1px solid #ddd';
+  const title=document.createElement('strong');title.textContent=(m.title||m.material_type)+' — '+m.lesson_title+' ('+m.approval_status+')';
+  const body=document.createElement('p');body.textContent=m.content;body.style='white-space:pre-wrap';
+  card.append(title,body);
+  if(m.approval_status==='draft'){
+   const b=document.createElement('button');b.type='button';b.textContent='اعتماد المحتوى';b.style='width:auto;padding:7px 12px';
+   b.onclick=async()=>{try{await api('PATCH',{type:'material',id:m.id,approval_status:'approved'});await load();msg('تم اعتماد المحتوى.')}catch(e){msg(e.message)}};
+   card.append(b);
+  }
+  box.append(card);
+ });
+}
+async function load(){if(!secret())throw new Error('أدخل مفتاح الإدارة للمكتبة.');library=await api();render()}
+const bind=(id,fn)=>$(id).addEventListener('click',async()=>{try{if(!secret())throw new Error('أدخل مفتاح الإدارة للمكتبة.');await fn();await load();msg('تم الحفظ بنجاح.')}catch(e){msg(e.message)}});
+bind('refreshLibrary',load);
+bind('addStage',()=>api('POST',{type:'stage',name:$('stageName').value}));
+bind('addGrade',()=>api('POST',{type:'grade',stage_id:$('gradeStage').value,name:$('gradeName').value}));
+bind('addSubject',()=>api('POST',{type:'subject',name:$('subjectName').value}));
+bind('addTerm',()=>api('POST',{type:'term',name:$('termName').value}));
+bind('addBook',()=>api('POST',{type:'book',title:$('bookTitle').value,subject_id:$('bookSubject').value,grade_level_id:$('bookGrade').value,academic_term_id:$('bookTerm').value}));
+bind('addUnit',()=>api('POST',{type:'unit',book_id:$('unitBook').value,unit_number:$('unitNumber').value,title:$('unitTitle').value}));
+bind('addLesson',()=>api('POST',{type:'lesson',unit_id:$('lessonUnit').value,lesson_number:$('lessonNumber').value,title:$('lessonTitle').value}));
+bind('addMaterial',()=>api('POST',{type:'material',lesson_id:$('materialLesson').value,material_type:$('materialType').value,title:$('materialTitle').value,content:$('materialContent').value}));
+})();
+</script>
+</html>
