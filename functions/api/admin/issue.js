@@ -9,9 +9,9 @@ function makeCode() {
 }
 const EXAMS = {
   "1-1": { title: "خصائص الأعداد الحقيقية (1-1)", total: 15 },
-  "biology-1-1": { title: "خصائص شوكيات الجلد (الأحياء 1-1)", total: 8, duration: 20 },
-  "biology-1-2": { title: "اللافقاريات الحبلية (الأحياء 1-2)", total: 8, duration: 20 },
-  "biology-chapter-1-final": { title: "الاختبار الشامل للفصل الأول - الأحياء", total: 12, duration: 30 },
+  "biology-1-1": { title: "خصائص شوكيات الجلد (الأحياء 1-1)", total: 20, duration: 25 },
+  "biology-1-2": { title: "اللافقاريات الحبلية (الأحياء 1-2)", total: 20, duration: 25 },
+  "biology-chapter-1-final": { title: "الاختبار الشامل للفصل الأول - الأحياء", total: 40, duration: 45 },
   "1-2": { title: "العلاقات والدوال (1-2)", total: 10 },
   "diagnostic-1-2": { title: "الاختبار التشخيصي – الفصلان الأول والثاني", total: 20 },
   "1-3": { title: "دوال خاصة (1-3)", total: 8, duration: 20 },
