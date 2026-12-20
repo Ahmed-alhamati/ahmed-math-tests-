@@ -10,6 +10,7 @@ function makeCode() {
 const EXAMS = {
   "ali-math-1-1": { title: "الخطوات الأربع لحل المسألة (رياضيات أول متوسط 1-1)", total: 13, duration: 25 },
   "ali-math-1-2": { title: "القوى والأسس (رياضيات أول متوسط 1-2)", total: 13, duration: 25 },
+  "ali-math-1-3": { title: "ترتيب العمليات (رياضيات أول متوسط 1-3)", total: 13, duration: 25 },
   "1-1": { title: "خصائص الأعداد الحقيقية (1-1)", total: 15 },
   "biology-1-1": { title: "خصائص شوكيات الجلد (الأحياء 1-1)", total: 20, duration: 25 },
   "biology-1-2": { title: "اللافقاريات الحبلية (الأحياء 1-2)", total: 20, duration: 25 },
