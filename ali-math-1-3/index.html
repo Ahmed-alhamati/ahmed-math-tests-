@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار رياضيات تفاعلي | ترتيب العمليات 1-1</title>
+<style>
+:root{--blue:#1769aa;--blue2:#eaf4fc;--teal:#087f8c;--ink:#172536;--muted:#657487;--line:#dbe4ed;--bg:#f3f6fa;--good:#147a46;--bad:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink);line-height:1.8}
+.wrap{max-width:920px;margin:24px auto;padding:0 15px}.hero{background:linear-gradient(125deg,#075b9b,#1685a4);color:white;border-radius:18px;padding:25px 28px;box-shadow:0 8px 24px #1234}
+.hero small{opacity:.9}.hero h1{margin:5px 0;font-size:26px}.hero p{margin:5px 0 0;opacity:.95}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.pill{background:white;border:1px solid var(--line);border-radius:30px;padding:7px 13px;color:#334155;font-size:13px}
+.progressbox,.question,.result{background:white;border:1px solid var(--line);border-radius:15px;padding:18px 20px;margin:14px 0;box-shadow:0 3px 12px #17253608}
+.progressrow{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}.track{height:9px;background:#e8eef4;border-radius:20px;overflow:hidden;margin-top:9px}.fill{height:100%;width:0;background:var(--teal);transition:width .25s}
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}.num{background:var(--blue2);color:var(--blue);border-radius:9px;padding:2px 10px;font-weight:bold}.tag{font-size:12px;color:var(--teal);background:#e8f6f5;padding:3px 9px;border-radius:20px}
+.qtext{font-size:17px;font-weight:bold;margin:10px 0 14px}.math{direction:ltr;display:inline-block;font-family:Georgia,serif;font-size:20px;background:#f7f9fb;border-radius:7px;padding:2px 8px;margin:2px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:9px}.opt{border:1.5px solid var(--line);background:#fff;color:#172536 !important;border-radius:10px;padding:10px 12px;text-align:right;font-family:Tahoma,Arial,sans-serif;font-size:16px;font-weight:600;cursor:pointer;transition:.15s;min-height:48px;line-height:1.7}.opt:hover{border-color:var(--blue);background:#f7fbff}.opt.selected{border-color:var(--blue);background:var(--blue2)}.opt.correct{border:2px solid #08783f;background:#c9f2d8;color:#064b29;font-weight:700;box-shadow:inset 0 0 0 1px #08783f}.opt.wrong{border:2px solid #c5221f;background:#ffd9d6;color:#7f1512;font-weight:700;box-shadow:inset 0 0 0 1px #c5221f}.opt:disabled{cursor:default;opacity:1;color:#172536 !important}.opt.correct:disabled{color:#064b29}.opt.wrong:disabled{color:#7f1512}
+.feedback{margin-top:11px;padding:9px 12px;border-radius:9px;font-size:14px;display:none}.feedback.show{display:block}.feedback.good{background:#c9f2d8;color:#064b29;border:1px solid #08783f;font-weight:700}.feedback.bad{background:#ffd9d6;color:#7f1512;border:1px solid #c5221f;font-weight:700}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.btn{border:0;border-radius:10px;padding:11px 20px;font:inherit;font-weight:bold;cursor:pointer}.primary{background:var(--blue);color:white}.secondary{background:white;border:1px solid var(--line);color:#334155}.btn:disabled{opacity:.45;cursor:not-allowed}
+.result{text-align:center;padding:24px;display:none}.score{font-size:38px;color:var(--blue);font-weight:bold}.review{margin-top:15px;text-align:right}.review div{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.note{font-size:13px;color:var(--muted)}
+@media(max-width:620px){.options{grid-template-columns:1fr}.hero h1{font-size:22px}.question{padding:15px}}
+</style>
+</head>
+<body>
+<div id="examGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:99999;display:grid;place-items:center;padding:18px;font-family:Tahoma,Arial">
+ <div style="background:white;max-width:440px;width:100%;padding:26px;border-radius:16px;box-shadow:0 8px 30px #1233">
+ <h2 style="margin-top:0">اختبار ترتيب العمليات</h2><p>أدخل رمز الدخول المخصص لك من المعلم. مدة الاختبار 25 دقيقة ومحاولة واحدة فقط.</p>
+ <label for="accessCode">رمز الدخول</label><input id="accessCode" autocomplete="off" style="width:100%;padding:12px;border:1px solid #ccd5df;border-radius:8px;box-sizing:border-box;margin:8px 0">
+ <button id="startExam" style="width:100%;padding:12px;background:#1769aa;color:white;border:0;border-radius:8px;font-weight:bold;cursor:pointer">بدء الاختبار</button>
+ <p id="gateMessage" style="color:#b42318"></p></div></div>
+ <div id="examClock" style="position:sticky;top:0;z-index:1000;background:#fff3cd;color:#7a4b00;padding:10px;text-align:center;font-weight:bold;display:none">الوقت المتبقي: <span id="timeLeft">20:00</span></div>
+<div class="wrap">
+<header class="hero">
+<small>الصف الأول المتوسط • الفصل الأول: الجبر والدوال</small>
+<h1>اختبار الدرس 1-3: ترتيب العمليات</h1>
+<p>تدرب على استعمال ترتيب العمليات وكتابة الصيغة الأسية والقياسية — اختر إجابة واحدة لكل سؤال.</p>
+</header>
+<div class="meta"><span class="pill">عدد الأسئلة: 13</span><span class="pill">الدرجة: 13</span><span class="pill">اختيار من متعدد</span><span class="pill">تصحيح فوري</span></div>
+<div class="progressbox">
+ <div class="progressrow"><span id="progressText">تمت الإجابة عن 0 من 13</span><span id="scoreLive">النتيجة: —</span></div>
+ <div class="track"><div class="fill" id="fill"></div></div>
+</div>
+<main id="quiz"></main>
+<div class="actions">
+<button class="btn primary" id="finish">إنهاء الاختبار وعرض النتيجة</button>
+<button class="btn secondary" id="reset">إعادة المحاولة</button>
+</div>
+<section class="result" id="result">
+ <h2>نتيجة الاختبار</h2><div class="score" id="score"></div><p id="message"></p>
+ <div class="review" id="review"></div>
+</section>
+<p class="note">ملاحظة: صُممت الأسئلة وفق موضوعات الدرس في الكتاب: تحديد الأساس والأس، كتابة القوة على صورة ضرب متكرر، والتحويل بين الصيغتين الأسية والقياسية.</p>
+</div>
+<script>
+const questions = [["اشترى سعيد دفتراً بـ٦ ريالات و٤ أقلام، سعر القلم ٣ ريالات. أي عبارة تمثل المبلغ الكلي؟",["٦ + ٤ × ٣","(٦ + ٤) × ٣","٦ × ٤ + ٣","٦ + ٤ + ٣"],0,"نحسب ثمن الأقلام أولاً: ٤ × ٣، ثم نضيف ثمن الدفتر."],["ما قيمة ٣ × ٤ + ٦؟",["٣٠","١٨","٢١","٢٤"],1,"نضرب أولاً: ٣ × ٤ = ١٢، ثم نجمع ٦ فيكون الناتج ١٨."],["ما قيمة (٤ + ٥) × ٢؟",["١٨","١١","١٤","٢٠"],0,"نحسب ما داخل القوس أولاً: ٤ + ٥ = ٩، ثم ٩ × ٢ = ١٨."],["احسب قيمة ٧ + ٢ × ٣.",["٢٧","٢١","١٣","١٥"],2,"ننفذ الضرب قبل الجمع: ٢ × ٣ = ٦، ثم ٧ + ٦ = ١٣."],["ما قيمة ٢٠ − ٣ × ٤؟",["٦٨","٨","١٧","٦"],1,"نحسب الضرب أولاً: ٣ × ٤ = ١٢، ثم ٢٠ − ١٢ = ٨."],["ما قيمة ١٤ + ٣ × (٧ − ٢)؟",["٢٩","٨٥","٢٥","١٧"],0,"القوس أولاً: ٧ − ٢ = ٥، ثم ٣ × ٥ = ١٥، ثم ١٤ + ١٥ = ٢٩."],["احسب قيمة ٥ × ٢³ − ٤.",["٣٦","٤٦","٢١","٤٠"],0,"نحسب القوة ٢³ = ٨، ثم الضرب ٥ × ٨ = ٤٠، ثم نطرح ٤ فيكون ٣٦."],["ما قيمة ٢٤ ÷ ٦ × ٣؟",["٤","١٢","١","٨"],1,"القسمة والضرب لهما الأولوية نفسها، فنحسب من اليسار إلى اليمين: ٢٤ ÷ ٦ = ٤ ثم ٤ × ٣ = ١٢."],["ما قيمة ١٨ − ٦ ÷ ٢؟",["٦","١٥","١٢","٩"],1,"نقسم أولاً: ٦ ÷ ٢ = ٣، ثم ١٨ − ٣ = ١٥."],["اشترت ليلى ٣ دفاتر بسعر ٤ ريالات للدفتر وقلمين بسعر ٢ ريال للقلم. كم دفعت؟",["١٤ ريالاً","١٦ ريالاً","١٨ ريالاً","٢٠ ريالاً"],1,"نكتب العبارة ٣ × ٤ + ٢ × ٢ = ١٢ + ٤ = ١٦."],["أي خطوة صحيحة عند حساب ٨ + ٢ × ٥؟",["نجمع ٨ + ٢ أولاً","نضرب ٢ × ٥ أولاً","نطرح ٥ من ٨ أولاً","نحسب من اليسار دون أولوية"],1,"الضرب يسبق الجمع في ترتيب العمليات."],["أدخل الأقواس في العبارة ٨ − ٢ × ٣ − ٢ لتحصل على الناتج ١٦.",["(٨ − ٢) × (٣ − ٢)","٨ − (٢ × ٣) − ٢","(٨ − ٢) × ٣ − ٢","٨ − ٢ × (٣ − ٢)"],2,"نحسب (٨ − ٢) × ٣ − ٢ = ٦ × ٣ − ٢ = ١٦."],["ما قيمة ٦ + ١٢ ÷ ٣ × ٢؟",["١٤","١٢","١٠","١٨"],0,"القسمة والضرب من اليسار إلى اليمين: ١٢ ÷ ٣ = ٤ ثم ٤ × ٢ = ٨، وأخيراً ٦ + ٨ = ١٤."]];
+const quiz=document.getElementById('quiz');
+let answers=Array(questions.length).fill(null);
+function render(){
+ quiz.innerHTML='';
+ questions.forEach((q,i)=>{
+  const card=document.createElement('section');card.className='question';card.id='q'+i;
+  card.innerHTML=`<div class="qhead"><span class="num">السؤال ${i+1}</span><span class="tag">اختيار من متعدد</span></div><div class="qtext">${q[0]}</div><div class="options">${q[1].map((v,j)=>`<button class="opt" type="button" data-i="${i}" data-j="${j}">${['أ','ب','ج','د'][j]}. ${v}</button>`).join('')}</div><div class="feedback" id="f${i}"></div>`;
+  quiz.appendChild(card);
+ });
+ quiz.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>choose(+b.dataset.i,+b.dataset.j)));
+ updateProgress();
+}
+function choose(i,j){
+ answers[i]=j;
+ const card=document.getElementById('q'+i);
+ card.querySelectorAll('.opt').forEach((b,k)=>{
+  b.classList.toggle('selected',k===j);
+ });
+ updateProgress();
+ if(examSession)saveExamAnswers().catch(()=>{});
+}
+function updateProgress(){
+ const done=answers.filter(x=>x!==null).length;
+ document.getElementById('progressText').textContent='تمت الإجابة عن '+done+' من '+questions.length;
+ document.getElementById('fill').style.width=(done/questions.length*100)+'%';
+ document.getElementById('scoreLive').textContent='النتيجة: —';
+}
+function renderFinalReview(){
+ document.getElementById('review').innerHTML='';
+ questions.forEach((q,i)=>{
+  const card=document.getElementById('q'+i),chosen=answers[i];
+  card.querySelectorAll('.opt').forEach((button,j)=>{
+   button.disabled=true;button.classList.remove('selected','correct','wrong');
+   if(j===q[2])button.classList.add('correct');
+   if(chosen===j&&chosen!==q[2])button.classList.add('wrong');
+   button.textContent=['أ','ب','ج','د'][j]+'. '+q[1][j]+(j===q[2]?' ✓ الإجابة الصحيحة':chosen===j?' ✗ إجابتك':'');
+  });
+  const feedback=document.getElementById('f'+i);
+  feedback.className='feedback show '+(chosen===q[2]?'good':'bad');
+  feedback.textContent=(chosen===q[2]?'إجابة صحيحة. ':'إجابة غير صحيحة أو لم تتم الإجابة. ')+q[3];
+ });
+}
+
+let examSession=null,examDeadline=0,examTimer=null,examSubmitted=false;
+const examCode="ali-math-1-3";
+function collectExamAnswers(){return answers.map(v=>v===null?null:String(v));}
+async function saveExamAnswers(){
+ if(!examSession||examSubmitted)return;
+ const res=await fetch('/api/save',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({attemptId:examSession.attemptId,sessionToken:examSession.sessionToken,answers:collectExamAnswers()})});
+ if(!res.ok){const d=await res.json().catch(()=>({}));throw new Error(d.error||'تعذر حفظ الإجابات');}
+}
+async function submitExamAutomatically(){
+ if(examSubmitted||!examSession)return;
+ try{
+  await saveExamAnswers().catch(()=>{});
+  examSubmitted=true;clearInterval(examTimer);clearInterval(window.examAutoSave);
+  document.querySelectorAll('#quiz button,#quiz input,#finish,#reset').forEach(x=>x.disabled=true);
+  const res=await fetch('/api/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({attemptId:examSession.attemptId,sessionToken:examSession.sessionToken})});
+  const data=await res.json();if(!res.ok)throw new Error(data.error||'تعذر تسليم الاختبار');
+  document.getElementById('examClock').innerHTML='تم إنهاء الاختبار وحفظ النتيجة';
+  const result=document.getElementById('result');result.style.display='block';
+  const scoreNode=document.getElementById('score');if(scoreNode)scoreNode.textContent=data.score+' / '+data.totalQuestions;
+  const message=document.getElementById('message')||document.getElementById('details');
+  if(message)message.textContent='تم تسليم الاختبار. الدرجة المحفوظة: '+data.score+' من '+data.totalQuestions;
+  const details=document.getElementById('details');if(details)details.textContent='انتهى الوقت أو تم التسليم. لا يمكن إعادة المحاولة.';
+  localStorage.removeItem('exam-session-'+examCode);
+  renderFinalReview();
+  result.scrollIntoView({behavior:'smooth'});
+ }catch(e){document.getElementById('examClock').textContent='تعذر حفظ النتيجة: '+e.message+' — تواصل مع المعلم.';}
+}
+document.getElementById('startExam').addEventListener('click',async()=>{
+ const code=document.getElementById('accessCode').value.trim(),msg=document.getElementById('gateMessage'),btn=document.getElementById('startExam');
+ if(!code){msg.textContent='أدخل رمز الدخول.';return}
+ btn.disabled=true;msg.textContent='جارٍ التحقق من الرمز...';
+ try{
+  const res=await fetch('/api/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({exam:examCode,code})});
+  const data=await res.json();if(!res.ok)throw new Error(data.error||'تعذر بدء الاختبار');
+  examSession=data;localStorage.setItem('exam-session-'+examCode,JSON.stringify({attemptId:data.attemptId,sessionToken:data.sessionToken}));examDeadline=new Date(data.deadline).getTime();
+  document.getElementById('examGate').remove();document.getElementById('examClock').style.display='block';
+  const name=document.createElement('p');name.textContent='الطالب: '+data.studentName;document.querySelector('.wrap').prepend(name);
+  function tick(){const remain=Math.max(0,Math.ceil((examDeadline-Date.now())/1000));document.getElementById('timeLeft').textContent=String(Math.floor(remain/60)).padStart(2,'0')+':'+String(remain%60).padStart(2,'0');if(remain<=0)submitExamAutomatically();}
+  tick();examTimer=setInterval(tick,500);
+  window.examAutoSave=setInterval(()=>saveExamAnswers().catch(()=>{}),5000);
+ }catch(e){msg.textContent=e.message;btn.disabled=false;}
+});
+
+
+document.getElementById('finish').addEventListener('click',()=>{
+ if(!examSession||examSubmitted)return;
+ const unanswered=answers.filter(x=>x===null).length;
+ if(unanswered&&!confirm('لم تجب عن '+unanswered+' سؤال. هل تريد تسليم الاختبار؟'))return;
+ submitExamAutomatically();
+});
+document.getElementById('reset').addEventListener('click',()=>{
+ if(examSession||examSubmitted)return;
+ answers=Array(questions.length).fill(null);
+ document.getElementById('result').style.display='none';
+ render();window.scrollTo({top:0,behavior:'smooth'});
+});
+render();
+
+document.getElementById('finish').addEventListener('click',async function(ev){
+ if(!examSession||examSubmitted)return;
+ ev.preventDefault();ev.stopImmediatePropagation();
+ try{await saveExamAnswers();await submitExamAutomatically();}catch(e){document.getElementById('examClock').textContent='تعذر الحفظ: '+e.message;}
+},true);
+
+
+(async function restoreExamSession(){
+ const raw=localStorage.getItem('exam-session-'+examCode);if(!raw)return;
+ try{
+  const saved=JSON.parse(raw);
+  const res=await fetch('/api/resume',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(saved)});
+  const data=await res.json();
+  if(!res.ok){localStorage.removeItem('exam-session-'+examCode);return;}
+  examSession=data;examDeadline=new Date(data.deadline).getTime();
+  answers=Array(questions.length).fill(null);
+  (data.answers||[]).forEach((v,i)=>{if(i<answers.length&&v!==null&&v!==undefined&&v!=='')answers[i]=Number(v)});
+  render();
+  answers.forEach((v,i)=>{if(v!==null){const card=document.getElementById('q'+i);if(card)card.querySelectorAll('.opt').forEach((b,j)=>b.classList.toggle('selected',j===v));}});
+  document.getElementById('examGate').remove();document.getElementById('examClock').style.display='block';
+  const name=document.createElement('p');name.textContent='تمت استعادة المحاولة · الطالب: '+data.studentName;document.querySelector('.wrap').prepend(name);
+  function tick(){const remain=Math.max(0,Math.ceil((examDeadline-Date.now())/1000));document.getElementById('timeLeft').textContent=String(Math.floor(remain/60)).padStart(2,'0')+':'+String(remain%60).padStart(2,'0');if(remain<=0)submitExamAutomatically();}
+  tick();examTimer=setInterval(tick,500);window.examAutoSave=setInterval(()=>saveExamAnswers().catch(()=>{}),5000);
+ }catch(e){console.error('Resume failed',e);}
+})();
+</script>
+<script>(function(){if(new URLSearchParams(location.search).get('preview')!=='teacher')return;const gate=document.getElementById('examGate')||document.getElementById('gate');if(gate)gate.style.display='none';['finish','reset','startExam','submit'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none'});document.querySelectorAll('#quiz button,#quiz input').forEach(el=>{el.disabled=true;el.style.cursor='default'});const note=document.createElement('div');note.textContent='وضع معاينة للمعلم — لا تُسجّل إجابات ولا تُحتسب محاولة.';note.style.cssText='position:sticky;top:0;z-index:1001;background:#e8f6f5;color:#075b62;padding:10px;text-align:center;font-weight:bold';document.body.prepend(note)})();</script></body>
+</html>
