@@ -14,6 +14,7 @@ const EXAMS = {
   "ali-math-1-5": { title: "الجبر: المتغيرات والعبارات الجبرية (رياضيات أول متوسط 1-5)", total: 13, duration: 25 },
   "ali-math-1-6": { title: "الجبر: المعادلات (رياضيات أول متوسط 1-6)", total: 13, duration: 25 },
   "ali-math-1-7": { title: "الجبر: الخصائص (رياضيات أول متوسط 1-7)", total: 13, duration: 25 },
+  "ali-math-1-8": { title: "الجبر: المعادلات والدوال (رياضيات أول متوسط 1-8)", total: 13, duration: 25 },
   "1-1": { title: "خصائص الأعداد الحقيقية (1-1)", total: 15 },
   "biology-1-1": { title: "خصائص شوكيات الجلد (الأحياء 1-1)", total: 20, duration: 25 },
   "biology-1-2": { title: "اللافقاريات الحبلية (الأحياء 1-2)", total: 20, duration: 25 },
@@ -47,7 +48,7 @@ export async function onRequestPost({ request, env }) {
     if (!EXAMS[exam] || !Array.isArray(students) || !students.length || students.length > 100) {
       return Response.json({ error: "حدد اختباراً وقائمة طلاب صحيحة (حتى 100 طالب)." }, { status: 400 });
     }
-    if (["ali-math-1-1","ali-math-1-2","ali-math-1-3","ali-math-1-5","ali-math-1-6","ali-math-1-7"].includes(exam) && students.some(s => String(s.number || "").trim() !== "0102")) {
+    if (["ali-math-1-1","ali-math-1-2","ali-math-1-3","ali-math-1-5","ali-math-1-6","ali-math-1-7","ali-math-1-8"].includes(exam) && students.some(s => String(s.number || "").trim() !== "0102")) {
       return Response.json({ error: "اختبارات هذا المسار مخصصة لعلي (0102) – الصف الأول المتوسط فقط." }, { status: 403 });
     }
     const info = EXAMS[exam];
