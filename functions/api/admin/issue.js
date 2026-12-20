@@ -42,6 +42,9 @@ export async function onRequestPost({ request, env }) {
     if (!EXAMS[exam] || !Array.isArray(students) || !students.length || students.length > 100) {
       return Response.json({ error: "حدد اختباراً وقائمة طلاب صحيحة (حتى 100 طالب)." }, { status: 400 });
     }
+    if (exam === "ali-math-1-1" && students.some(s => String(s.number || "").trim() !== "0102")) {
+      return Response.json({ error: "هذا الاختبار مخصص لعلي (0102) – الصف الأول المتوسط فقط." }, { status: 403 });
+    }
     const info = EXAMS[exam];
     await env.DB.prepare(
       "INSERT INTO exams (exam_code,title,total_questions,duration_minutes,is_active) VALUES (?,?,?,?,1) ON CONFLICT(exam_code) DO UPDATE SET title=excluded.title,total_questions=excluded.total_questions,duration_minutes=excluded.duration_minutes,is_active=1"
