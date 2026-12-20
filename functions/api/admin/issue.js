@@ -8,6 +8,7 @@ function makeCode() {
   return Array.from(bytes, b => chars[b % chars.length]).join("");
 }
 const EXAMS = {
+  "ali-math-1-1": { title: "الخطوات الأربع لحل المسألة (رياضيات أول متوسط 1-1)", total: 13, duration: 25 },
   "1-1": { title: "خصائص الأعداد الحقيقية (1-1)", total: 15 },
   "biology-1-1": { title: "خصائص شوكيات الجلد (الأحياء 1-1)", total: 20, duration: 25 },
   "biology-1-2": { title: "اللافقاريات الحبلية (الأحياء 1-2)", total: 20, duration: 25 },
