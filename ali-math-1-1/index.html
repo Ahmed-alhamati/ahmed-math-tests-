@@ -38,7 +38,7 @@
 </header>
 <div class="meta"><span class="pill">عدد الأسئلة: 13</span><span class="pill">الدرجة: 13</span><span class="pill">اختيار من متعدد</span><span class="pill">تصحيح فوري</span></div>
 <div class="progressbox">
- <div class="progressrow"><span id="progressText">تمت الإجابة عن 0 من 15</span><span id="scoreLive">النتيجة: —</span></div>
+ <div class="progressrow"><span id="progressText">تمت الإجابة عن 0 من 13</span><span id="scoreLive">النتيجة: —</span></div>
  <div class="track"><div class="fill" id="fill"></div></div>
 </div>
 <main id="quiz"></main>
@@ -60,7 +60,7 @@ function render(){
  quiz.innerHTML='';
  questions.forEach((q,i)=>{
   const card=document.createElement('section');card.className='question';card.id='q'+i;
-  card.innerHTML=`<div class="qhead"><span class="num">السؤال ${i+1}</span><span class="tag">${q.type}</span></div><div class="qtext">${q.q}</div><div class="options">${q.o.map((v,j)=>`<button class="opt" type="button" data-i="${i}" data-j="${j}">${['أ','ب','ج','د'][j]}. ${v}</button>`).join('')}</div><div class="feedback" id="f${i}"></div>`;
+  card.innerHTML=`<div class="qhead"><span class="num">السؤال ${i+1}</span><span class="tag">اختيار من متعدد</span></div><div class="qtext">${q[0]}</div><div class="options">${q[1].map((v,j)=>`<button class="opt" type="button" data-i="${i}" data-j="${j}">${['أ','ب','ج','د'][j]}. ${v}</button>`).join('')}</div><div class="feedback" id="f${i}"></div>`;
   quiz.appendChild(card);
  });
  quiz.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>choose(+b.dataset.i,+b.dataset.j)));
@@ -87,13 +87,13 @@ function renderFinalReview(){
   const card=document.getElementById('q'+i),chosen=answers[i];
   card.querySelectorAll('.opt').forEach((button,j)=>{
    button.disabled=true;button.classList.remove('selected','correct','wrong');
-   if(j===q.a)button.classList.add('correct');
-   if(chosen===j&&chosen!==q.a)button.classList.add('wrong');
-   button.textContent=['أ','ب','ج','د'][j]+'. '+q.o[j]+(j===q.a?' ✓ الإجابة الصحيحة':chosen===j?' ✗ إجابتك':'');
+   if(j===q[2])button.classList.add('correct');
+   if(chosen===j&&chosen!==q[2])button.classList.add('wrong');
+   button.textContent=['أ','ب','ج','د'][j]+'. '+q[1][j]+(j===q[2]?' ✓ الإجابة الصحيحة':chosen===j?' ✗ إجابتك':'');
   });
   const feedback=document.getElementById('f'+i);
-  feedback.className='feedback show '+(chosen===q.a?'good':'bad');
-  feedback.textContent=(chosen===q.a?'إجابة صحيحة. ':'إجابة غير صحيحة أو لم تتم الإجابة. ')+q.e;
+  feedback.className='feedback show '+(chosen===q[2]?'good':'bad');
+  feedback.textContent=(chosen===q[2]?'إجابة صحيحة. ':'إجابة غير صحيحة أو لم تتم الإجابة. ')+q[3];
  });
 }
 
