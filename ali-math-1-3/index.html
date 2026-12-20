@@ -163,22 +163,35 @@ document.getElementById('finish').addEventListener('click',async function(ev){
 
 
 (async function restoreExamSession(){
- const raw=localStorage.getItem('exam-session-'+examCode);if(!raw)return;
+ const gate=document.getElementById('examGate'),msg=document.getElementById('gateMessage'),btn=document.getElementById('startExam');
+ let raw=null;try{raw=localStorage.getItem('exam-session-'+examCode);}catch(e){console.error('Session storage unavailable',e);}
+ if(!raw)return;
+ if(msg)msg.textContent='جارٍ استعادة محاولتك السابقة...';
+ if(btn)btn.disabled=true;
  try{
   const saved=JSON.parse(raw);
   const res=await fetch('/api/resume',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(saved)});
-  const data=await res.json();
-  if(!res.ok){localStorage.removeItem('exam-session-'+examCode);return;}
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok){
+   if([400,403,404,409,410].includes(res.status))localStorage.removeItem('exam-session-'+examCode);
+   if(msg)msg.textContent=(data.error||'تعذرت استعادة المحاولة حالياً.')+' يمكنك إعادة المحاولة أو التواصل مع المعلم.';
+   if(btn)btn.disabled=false;
+   return;
+  }
   examSession=data;examDeadline=new Date(data.deadline).getTime();
   answers=Array(questions.length).fill(null);
   (data.answers||[]).forEach((v,i)=>{if(i<answers.length&&v!==null&&v!==undefined&&v!=='')answers[i]=Number(v)});
   render();
   answers.forEach((v,i)=>{if(v!==null){const card=document.getElementById('q'+i);if(card)card.querySelectorAll('.opt').forEach((b,j)=>b.classList.toggle('selected',j===v));}});
-  document.getElementById('examGate').remove();document.getElementById('examClock').style.display='block';
+  if(gate)gate.remove();document.getElementById('examClock').style.display='block';
   const name=document.createElement('p');name.textContent='تمت استعادة المحاولة · الطالب: '+data.studentName;document.querySelector('.wrap').prepend(name);
   function tick(){const remain=Math.max(0,Math.ceil((examDeadline-Date.now())/1000));document.getElementById('timeLeft').textContent=String(Math.floor(remain/60)).padStart(2,'0')+':'+String(remain%60).padStart(2,'0');if(remain<=0)submitExamAutomatically();}
   tick();examTimer=setInterval(tick,500);window.examAutoSave=setInterval(()=>saveExamAnswers().catch(()=>{}),5000);
- }catch(e){console.error('Resume failed',e);}
+ }catch(e){
+  console.error('Resume failed',e);
+  if(msg)msg.textContent='تعذر الاتصال لاستعادة محاولتك. إجاباتك المحفوظة لم تُحذف؛ حدّث الصفحة للمحاولة مجدداً.';
+  if(btn)btn.disabled=false;
+ }
 })();
 </script>
 <script>(function(){if(new URLSearchParams(location.search).get('preview')!=='teacher')return;const gate=document.getElementById('examGate')||document.getElementById('gate');if(gate)gate.style.display='none';['finish','reset','startExam','submit'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none'});document.querySelectorAll('#quiz button,#quiz input').forEach(el=>{el.disabled=true;el.style.cursor='default'});const note=document.createElement('div');note.textContent='وضع معاينة للمعلم — لا تُسجّل إجابات ولا تُحتسب محاولة.';note.style.cssText='position:sticky;top:0;z-index:1001;background:#e8f6f5;color:#075b62;padding:10px;text-align:center;font-weight:bold';document.body.prepend(note)})();</script></body>
