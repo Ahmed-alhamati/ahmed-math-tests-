@@ -20,7 +20,7 @@ export async function onRequestGet({ request, env }) {
       conditions.push("s.student_number = ?");
       values.push(studentNumber);
     }
-    if (attemptId && /^\\d+$/.test(attemptId)) {
+    if (attemptId && /^\d+$/.test(attemptId)) {
       conditions.push("a.id = ?");
       values.push(Number(attemptId));
     }
