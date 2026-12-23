@@ -8,6 +8,7 @@ export async function onRequestGet({ request, env }) {
     const studentNumber = url.searchParams.get("studentNumber");
     const attemptId = url.searchParams.get("attemptId");
     const subject = url.searchParams.get("subject");
+    const examCodes = url.searchParams.getAll("examCode").filter(code => /^[a-zA-Z0-9-]{1,80}$/.test(code)).slice(0, 20);
     let sql = `SELECT a.id AS attempt_id, s.student_name, s.student_number,
                       e.title AS exam_title, e.exam_code,
                       a.score, a.total_questions, a.status,
@@ -30,6 +31,10 @@ export async function onRequestGet({ request, env }) {
         conditions.push("e.exam_code LIKE ?");
         values.push(subject + "-%");
       }
+    }
+    if (examCodes.length) {
+      conditions.push("e.exam_code IN (" + examCodes.map(() => "?").join(",") + ")");
+      values.push(...examCodes);
     }
     if (attemptId && /^\d+$/.test(attemptId)) {
       conditions.push("a.id = ?");
