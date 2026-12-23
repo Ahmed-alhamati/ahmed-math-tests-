@@ -102,6 +102,7 @@ function chapterExamCodes(ch){
  const codes=[];
  (ch.lessons||[]).forEach(item=>{const id=item[2]||item[0];const list=(studentKey()==='0102'?aliMathPublished[id]:published[id])||[];list.forEach(x=>codes.push(x.id));});
  if(subject?.id==='math'&&studentKey()==='0103'&&(ch.id===1||ch.id===2)){codes.push(midterms[ch.id].id,chapterExams[ch.id].id);}
+ if(subject?.id==='math'&&studentKey()==='0102'&&ch.id===2){codes.push('ali-math-midterm-2','ali-math-chapter-2-final','ali-math-cumulative-2');}
  if(subject?.id==='biology'&&(ch.id===1||ch.id===2))codes.push('biology-chapter-'+ch.id+'-final');
  return [...new Set(codes)];
 }
