@@ -6,6 +6,3 @@ compatibility_date = "2026-12-18"
 binding = "DB"
 database_name = "student-exams-db"
 database_id = "2d2e5462-4cbc-4509-81ab-a2ce880d706b"
-
-[triggers]
-crons = ["0 0 * * *"]
