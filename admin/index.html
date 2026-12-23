@@ -15,8 +15,8 @@
 <button class="tile" data-student="0102"><div class="avatar">👨‍🎓</div><strong>علي محمد علي الحماطي</strong><span class="pill">الأول متوسط · 0102</span></button>
 <button class="tile" data-student="0103"><div class="avatar">👨‍🎓</div><strong>صدام حسين علي الحماطي</strong><span class="pill">الثاني ثانوي · 0103</span></button>
 </div></section>
-<section id="subjectsView" class="panel hidden"><div class="toolbar"><button class="light backStudents">← قائمة الطلاب</button></div><h2 id="studentTitle"></h2><p class="muted" id="studentStage"></p><div class="subject-grid" id="subjectTiles"></div><section class="panel" id="resultsPanel"><h2>نتائج المادة</h2><p class="muted" id="resultsScope">نتائج الطالب في هذه المادة فقط.</p><div class="toolbar"><button id="loadResults" class="primary">تحديث النتائج</button></div><div id="results" class="result-table status hidden"></div><div id="attemptReview" class="detail hidden"></div></section></section>
-<section id="chaptersView" class="panel hidden"><div class="toolbar"><button class="light backSubjects">← مواد الطالب</button></div><div class="section-title"><div><h2 id="subjectTitle"></h2><p class="muted" style="margin:4px 0">الكتاب: الرياضيات 2-1 · الفصل الدراسي الأول</p></div><span class="pill">4 فصول رئيسية</span></div><div class="chapter-grid" id="chapterTiles"></div><div id="diagnosticArea"></div></section>
+<section id="subjectsView" class="panel hidden"><div class="toolbar"><button class="light backStudents">← قائمة الطلاب</button></div><h2 id="studentTitle"></h2><p class="muted" id="studentStage"></p><div class="subject-grid" id="subjectTiles"></div></section>
+<section id="chaptersView" class="panel hidden"><div class="toolbar"><button class="light backSubjects">← مواد الطالب</button></div><div class="section-title"><div><h2 id="subjectTitle"></h2><p class="muted" style="margin:4px 0">الكتاب: الرياضيات 2-1 · الفصل الدراسي الأول</p></div><span class="pill">4 فصول رئيسية</span></div><section class="panel" id="resultsPanel"><h2>نتائج المادة</h2><p class="muted" id="resultsScope">نتائج الطالب في هذه المادة فقط.</p><div class="toolbar"><button id="loadResults" class="primary">تحديث النتائج</button></div><div id="results" class="result-table status hidden"></div><div id="attemptReview" class="detail hidden"></div></section><div class="chapter-grid" id="chapterTiles"></div><div id="diagnosticArea"></div></section>
 <section id="lessonsView" class="panel hidden"><div class="toolbar"><button class="light backChapters">← فصول الكتاب</button></div><h2 id="chapterTitle"></h2><p class="muted">اختر الدرس لعرض الاختبار المتاح له.</p><div class="lesson-grid" id="lessonTiles"></div></section>
 <section id="examsView" class="panel hidden"><div class="toolbar"><button class="light backLessons">← دروس الفصل</button></div><h2 id="lessonTitle"></h2><p class="muted">الاختبارات المتاحة لهذا الدرس.</p><div id="examTiles"></div><div id="issueStatus" class="status hidden"></div></section>
 
@@ -159,20 +159,27 @@ document.getElementById('logout').onclick=()=>{
  finally{document.documentElement.classList.remove('session-checking')}
 })();
 function formatAttemptDate(value){if(!value)return '—';const d=new Date(String(value).replace(' ','T')+'Z');return Number.isNaN(d.getTime())?value:d.toLocaleString('ar-SA',{dateStyle:'medium',timeStyle:'short'});}
-function elapsedAttempt(start,end){if(!start||!end)return 'لم يُسلّم بعد';const a=new Date(String(start).replace(' ','T')+'Z').getTime(),b=new Date(String(end).replace(' ','T')+'Z').getTime();if(!Number.isFinite(a)||!Number.isFinite(b)||b<a)return '—';const sec=Math.floor((b-a)/1000),m=Math.floor(sec/60),s=sec%60;return (m?m+' دقيقة ':'')+s+' ثانية';}
+function elapsedAttempt(start,end){if(!start||!end)return 'لم يُسلّم بعد';const a=new Date(String(start).replace(' ','T')+'Z').getTime(),b=new Date(String(end).replace(' ','T')+'Z').getTime();if(!Number.isFinite(a)||!Number.isFinite(b)||b<a)return '—';const sec=Math.floor((b-a)/1000),m=Math.floor(sec/60),h=Math.floor(m/60),s=sec%60;return (h?h+' ساعة ':'')+(m%60?m%60+' دقيقة ':'')+s+' ثانية';}
 function extractJsonLiteral(source,start){
- const open=source[start],close=open==='['?']':'}';let depth=0,inString=false,escape=false;
- for(let j=start;j<source.length;j++){const ch=source[j];
-  if(inString){if(escape)escape=false;else if(ch==='\\\\')escape=true;else if(ch==='\"')inString=false;continue;}
-  if(ch==='\"'){inString=true;continue;}
-  if(ch===open)depth++;else if(ch===close&&--depth===0)return JSON.parse(source.slice(start,j+1));
- }throw Error('بيانات أسئلة الاختبار غير مكتملة');
+ const open=source[start],close=open==='['?']':'}';
+ if(open!=='['&&open!=='{')throw Error('صيغة أسئلة الاختبار غير معروفة');
+ let depth=0,inString=false,escape=false;
+ for(let j=start;j<source.length;j++){
+  const ch=source[j];
+  if(inString){if(escape)escape=false;else if(ch==='\\')escape=true;else if(ch==='"')inString=false;continue;}
+  if(ch==='"'){inString=true;continue;}
+  if(ch===open)depth++;
+  else if(ch===close){depth--;if(depth===0)return JSON.parse(source.slice(start,j+1));}
+ }
+ throw Error('بيانات أسئلة الاختبار غير مكتملة');
 }
 function parseExamQuestions(source){
- const config=source.match(/EXAM_CONFIG\\s*=/);
- if(config){let i=source.indexOf('=',config.index)+1;while(/\\s/.test(source[i]||''))i++;const data=extractJsonLiteral(source,i);if(Array.isArray(data.q))return data.q;if(Array.isArray(data.questions))return data.questions;}
- const match=source.match(/(?:const|let|var)\\s+questions\\s*=/);
- if(match){let i=source.indexOf('=',match.index)+1;while(/\\s/.test(source[i]||''))i++;const questions=extractJsonLiteral(source,i);if(Array.isArray(questions))return questions;}
+ let marker=source.indexOf('EXAM_CONFIG');
+ if(marker>=0){let i=source.indexOf('=',marker)+1;while(/\s/.test(source[i]||''))i++;const data=extractJsonLiteral(source,i);if(Array.isArray(data.q))return data.q;if(Array.isArray(data.questions))return data.questions;}
+ marker=source.indexOf('const questions');
+ if(marker<0)marker=source.indexOf('let questions');
+ if(marker<0)marker=source.indexOf('var questions');
+ if(marker>=0){let i=source.indexOf('=',marker)+1;while(/\s/.test(source[i]||''))i++;const questions=extractJsonLiteral(source,i);if(Array.isArray(questions))return questions;}
  throw Error('لم أتمكن من قراءة أسئلة صفحة الاختبار.');
 }
 function safeText(value){return String(value??'—').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));}
