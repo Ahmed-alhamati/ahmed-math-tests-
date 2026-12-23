@@ -7,6 +7,7 @@ export async function onRequestGet({ request, env }) {
     const url = new URL(request.url);
     const studentNumber = url.searchParams.get("studentNumber");
     const attemptId = url.searchParams.get("attemptId");
+    const subject = url.searchParams.get("subject");
     let sql = `SELECT a.id AS attempt_id, s.student_name, s.student_number,
                       e.title AS exam_title, e.exam_code,
                       a.score, a.total_questions, a.status,
@@ -19,6 +20,16 @@ export async function onRequestGet({ request, env }) {
     if (studentNumber && ["0102", "0103"].includes(studentNumber)) {
       conditions.push("s.student_number = ?");
       values.push(studentNumber);
+    }
+    if (subject && ["math", "biology", "physics", "chemistry", "english"].includes(subject)) {
+      if (subject === "math" && studentNumber === "0102") {
+        conditions.push("e.exam_code LIKE 'ali-math-%'");
+      } else if (subject === "math") {
+        conditions.push("(e.exam_code NOT LIKE 'biology-%' AND e.exam_code NOT LIKE 'physics-%' AND e.exam_code NOT LIKE 'chemistry-%' AND e.exam_code NOT LIKE 'english-%' AND e.exam_code NOT LIKE 'ali-math-%')");
+      } else {
+        conditions.push("e.exam_code LIKE ?");
+        values.push(subject + "-%");
+      }
     }
     if (attemptId && /^\d+$/.test(attemptId)) {
       conditions.push("a.id = ?");
