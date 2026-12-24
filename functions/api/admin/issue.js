@@ -8,35 +8,35 @@ function makeCode() {
   return Array.from(bytes, b => chars[b % chars.length]).join("");
 }
 const EXAMS = {
-  "ali-math-1-1": { title: "الخطوات الأربع لحل المسألة (رياضيات أول متوسط 1-1)", total: 13, duration: 25 },
-  "ali-math-1-2": { title: "القوى والأسس (رياضيات أول متوسط 1-2)", total: 13, duration: 25 },
-  "ali-math-1-3": { title: "ترتيب العمليات (رياضيات أول متوسط 1-3)", total: 13, duration: 25 },
-  "ali-math-1-5": { title: "الجبر: المتغيرات والعبارات الجبرية (رياضيات أول متوسط 1-5)", total: 13, duration: 25 },
-  "ali-math-1-6": { title: "الجبر: المعادلات (رياضيات أول متوسط 1-6)", total: 13, duration: 25 },
-  "ali-math-1-7": { title: "الجبر: الخصائص (رياضيات أول متوسط 1-7)", total: 13, duration: 25 },
-  "ali-math-1-8": { title: "الجبر: المعادلات والدوال (رياضيات أول متوسط 1-8)", total: 13, duration: 25 },
+  "ali-math-1-1": { title: "الخطوات الأربع لحل المسألة (رياضيات أول متوسط 1-1)", total: 13, duration: 20 },
+  "ali-math-1-2": { title: "القوى والأسس (رياضيات أول متوسط 1-2)", total: 13, duration: 20 },
+  "ali-math-1-3": { title: "ترتيب العمليات (رياضيات أول متوسط 1-3)", total: 13, duration: 20 },
+  "ali-math-1-5": { title: "الجبر: المتغيرات والعبارات الجبرية (رياضيات أول متوسط 1-5)", total: 13, duration: 20 },
+  "ali-math-1-6": { title: "الجبر: المعادلات (رياضيات أول متوسط 1-6)", total: 13, duration: 20 },
+  "ali-math-1-7": { title: "الجبر: الخصائص (رياضيات أول متوسط 1-7)", total: 13, duration: 20 },
+  "ali-math-1-8": { title: "الجبر: المعادلات والدوال (رياضيات أول متوسط 1-8)", total: 13, duration: 20 },
   "1-1": { title: "خصائص الأعداد الحقيقية (1-1)", total: 15 },
-  "biology-1-1": { title: "خصائص شوكيات الجلد (الأحياء 1-1)", total: 20, duration: 25 },
-  "biology-1-2": { title: "اللافقاريات الحبلية (الأحياء 1-2)", total: 20, duration: 25 },
-  "biology-chapter-1-final": { title: "الاختبار الشامل للفصل الأول - الأحياء", total: 40, duration: 45 },
-  "biology-2-1": { title: "الأسماك (الأحياء 2-1)", total: 20, duration: 25 },
-  "biology-2-2": { title: "البرمائيات (الأحياء 2-2)", total: 20, duration: 25 },
-  "biology-chapter-2-final": { title: "الاختبار الشامل للفصل الثاني - الأحياء", total: 40, duration: 45 },
+  "biology-1-1": { title: "خصائص شوكيات الجلد (الأحياء 1-1)", total: 20, duration: 20 },
+  "biology-1-2": { title: "اللافقاريات الحبلية (الأحياء 1-2)", total: 20, duration: 20 },
+  "biology-chapter-1-final": { title: "الاختبار الشامل للفصل الأول - الأحياء", total: 40, duration: 20 },
+  "biology-2-1": { title: "الأسماك (الأحياء 2-1)", total: 20, duration: 20 },
+  "biology-2-2": { title: "البرمائيات (الأحياء 2-2)", total: 20, duration: 20 },
+  "biology-chapter-2-final": { title: "الاختبار الشامل للفصل الثاني - الأحياء", total: 40, duration: 20 },
   "1-2": { title: "العلاقات والدوال (1-2)", total: 10 },
   "diagnostic-1-2": { title: "الاختبار التشخيصي – الفصلان الأول والثاني", total: 20 },
   "1-3": { title: "دوال خاصة (1-3)", total: 8, duration: 20 },
   "1-4": { title: "تمثيل المتباينات بيانياً (1-4)", total: 8, duration: 20 },
   "1-5": { title: "حل أنظمة المتباينات الخطية بيانياً (1-5)", total: 8, duration: 20 },
   "1-6": { title: "البرمجة الخطية والحل الأمثل (1-6)", total: 8, duration: 20 },
-  "2-1": { title: "مقدمة في المصفوفات (2-1)", total: 8, duration: 25 },
-  "2-2": { title: "العمليات على المصفوفات (2-2)", total: 8, duration: 25 },
-  "2-3": { title: "ضرب المصفوفات (2-3)", total: 8, duration: 25 },
-  "2-4": { title: "المحددات وقاعدة كرامر (2-4)", total: 8, duration: 25 },
-  "2-5": { title: "النظير الضربي للمصفوفة وأنظمة المعادلات (2-5)", total: 8, duration: 25 },
-  "midterm-1": { title: "اختبار منتصف الفصل الأول", total: 10, duration: 30 },
-  "midterm-2": { title: "اختبار منتصف الفصل الثاني", total: 10, duration: 30 },
-  "chapter-1-final": { title: "الاختبار الشامل للفصل الأول", total: 11, duration: 40 },
-  "chapter-2-final": { title: "الاختبار الشامل للفصل الثاني", total: 11, duration: 40 }
+  "2-1": { title: "مقدمة في المصفوفات (2-1)", total: 8, duration: 20 },
+  "2-2": { title: "العمليات على المصفوفات (2-2)", total: 8, duration: 20 },
+  "2-3": { title: "ضرب المصفوفات (2-3)", total: 8, duration: 20 },
+  "2-4": { title: "المحددات وقاعدة كرامر (2-4)", total: 8, duration: 20 },
+  "2-5": { title: "النظير الضربي للمصفوفة وأنظمة المعادلات (2-5)", total: 8, duration: 20 },
+  "midterm-1": { title: "اختبار منتصف الفصل الأول", total: 10, duration: 20 },
+  "midterm-2": { title: "اختبار منتصف الفصل الثاني", total: 10, duration: 20 },
+  "chapter-1-final": { title: "الاختبار الشامل للفصل الأول", total: 11, duration: 20 },
+  "chapter-2-final": { title: "الاختبار الشامل للفصل الثاني", total: 11, duration: 20 }
 };
 export async function onRequestPost({ request, env }) {
   try {
@@ -54,7 +54,7 @@ export async function onRequestPost({ request, env }) {
     const info = EXAMS[exam];
     await env.DB.prepare(
       "INSERT INTO exams (exam_code,title,total_questions,duration_minutes,is_active) VALUES (?,?,?,?,1) ON CONFLICT(exam_code) DO UPDATE SET title=excluded.title,total_questions=excluded.total_questions,duration_minutes=excluded.duration_minutes,is_active=1"
-    ).bind(exam, info.title, info.total, info.duration || 20).run();
+    ).bind(exam, info.title, info.total, 20).run();
     const examRow = await env.DB.prepare("SELECT id FROM exams WHERE exam_code=?").bind(exam).first();
     const issued = [];
     for (const student of students) {
@@ -79,7 +79,7 @@ export async function onRequestPost({ request, env }) {
       ).bind(examRow.id, studentRow.id, codeHash).run();
       issued.push({ name, number, status: "unused", code });
     }
-    return Response.json({ success: true, exam, durationMinutes: info.duration || 20, issued });
+    return Response.json({ success: true, exam, durationMinutes: 20, issued });
   } catch (error) {
     return Response.json({ error: "تعذر إصدار الرموز.", detail: error.message }, { status: 500 });
   }
