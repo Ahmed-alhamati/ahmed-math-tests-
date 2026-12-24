@@ -75,9 +75,12 @@ export async function onRequestPost({ request, env }) {
       const existing = await env.DB.prepare(
         "SELECT id,status FROM access_codes WHERE exam_id=? AND student_id=? ORDER BY id DESC LIMIT 1"
       ).bind(examRow.id, studentRow.id).first();
-      if (existing && (existing.status === "unused" || !reissueUsed)) {
-        issued.push({ name, number, status: existing.status, code: null, note: existing.status === "unused" ? "يوجد رمز غير مستخدم لهذا الطالب؛ لم يُنشأ رمز مكرر." : "يوجد رمز سابق مستخدم؛ فعّل خيار إعادة إصدار الرمز لإنشاء بديل." });
+      if (existing && !reissueUsed) {
+        issued.push({ name, number, status: existing.status, code: null, note: existing.status === "unused" ? "يوجد رمز غير مستخدم لهذا الطالب؛ استخدم خيار إعادة إصدار الرمز إذا تعذر العثور عليه." : "يوجد رمز سابق مستخدم؛ فعّل خيار إعادة إصدار الرمز لإنشاء بديل." });
         continue;
+      }
+      if (existing && reissueUsed && existing.status === "unused") {
+        await env.DB.prepare("UPDATE access_codes SET status='revoked' WHERE id=? AND status='unused'").bind(existing.id).run();
       }
       const code = makeCode();
       const codeHash = await hash(code);
