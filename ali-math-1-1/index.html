@@ -36,7 +36,7 @@
 <h1>اختبار الدرس 1-1: الخطوات الأربع لحل المسألة</h1>
 <p>تدرب على فهم المسألة والتخطيط والحل والتحقق — اختر إجابة واحدة لكل سؤال.</p>
 </header>
-<div class="meta"><span class="pill">عدد الأسئلة: 13</span><span class="pill">الدرجة: 13</span><span class="pill">اختيار من متعدد</span><span class="pill">تصحيح فوري</span></div>
+<div class="meta"><span class="pill">عدد الأسئلة: ١٣</span><span class="pill">الدرجة: ١٣</span><span class="pill">اختيار من متعدد</span><span class="pill">تصحيح فوري</span></div>
 <div class="progressbox">
  <div class="progressrow"><span id="progressText">تمت الإجابة عن 0 من 13</span><span id="scoreLive">النتيجة: —</span></div>
  <div class="track"><div class="fill" id="fill"></div></div>
@@ -60,7 +60,7 @@ function render(){
  quiz.innerHTML='';
  questions.forEach((q,i)=>{
   const card=document.createElement('section');card.className='question';card.id='q'+i;
-  card.innerHTML=`<div class="qhead"><span class="num">السؤال ${i+1}</span><span class="tag">اختيار من متعدد</span></div><div class="qtext">${q[0]}</div><div class="options">${q[1].map((v,j)=>`<button class="opt" type="button" data-i="${i}" data-j="${j}"><span class="opt-marker" dir="rtl">${['أ','ب','ج','د'][j]}.</span><bdi class="opt-text" dir="auto">${v}</bdi></button>`).join('')}</div><div class="feedback" id="f${i}"></div>`;
+  card.innerHTML=`<div class="qhead"><span class="num">السؤال ${new Intl.NumberFormat("ar-SA").format(i+1)}</span><span class="tag">اختيار من متعدد</span></div><div class="qtext">${q[0]}</div><div class="options">${q[1].map((v,j)=>`<button class="opt" type="button" data-i="${i}" data-j="${j}"><span class="opt-marker" dir="rtl">${['أ','ب','ج','د'][j]}.</span><bdi class="opt-text" dir="auto">${v}</bdi></button>`).join('')}</div><div class="feedback" id="f${i}"></div>`;
   quiz.appendChild(card);
  });
  quiz.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>choose(+b.dataset.i,+b.dataset.j)));
@@ -78,7 +78,7 @@ function choose(i,j){
 }
 function updateProgress(){
  const done=answers.filter(x=>x!==null).length;
- document.getElementById('progressText').textContent='تمت الإجابة عن '+done+' من '+questions.length;
+ const fmt=n=>new Intl.NumberFormat('ar-SA').format(n);document.getElementById('progressText').textContent='تمت الإجابة عن '+fmt(done)+' من '+fmt(questions.length);
  document.getElementById('fill').style.width=(done/questions.length*100)+'%';
  document.getElementById('scoreLive').textContent='النتيجة: —';
 }
